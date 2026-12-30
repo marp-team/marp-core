@@ -1,3 +1,4 @@
-import { renderMermaidSVG } from 'beautiful-mermaid'
+import { render } from 'pele'
 
-export const beautifulMermaid = renderMermaidSVG
+export { detectType } from 'pele'
+export const pele = render

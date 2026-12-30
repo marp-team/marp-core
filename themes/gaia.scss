@@ -110,24 +110,9 @@ pre {
   }
 }
 
-svg[data-marp-mermaid] {
+svg.pele {
   letter-spacing: 0;
   max-height: calc(580px - 1em);
-
-  [data-shape='state-start'],
-  [data-shape='state-end'] {
-    /* stylelint-disable-next-line custom-property-pattern */
-    --_text: var(--color-foreground);
-  }
-
-  &[data-xychart-colors] {
-    --marp-mermaid-background: transparent;
-    --marp-mermaid-foreground: var(--color-foreground);
-  }
-
-  .xychart-tip-text {
-    --bg: var(--color-background);
-  }
 }
 
 blockquote {
@@ -231,6 +216,11 @@ section {
   --marp-shiki-token-deleted: #e28964;
   --marp-shiki-token-changed: #e9c062;
 
+  /* Colors for Mermaid */
+  --marp-mermaid-background: var(--color-background);
+  --marp-mermaid-foreground: var(--color-foreground);
+  --marp-mermaid-muted: var(--color-dimmed);
+
   color-scheme: light;
   background-color: var(--color-background);
   background-image: linear-gradient(
@@ -331,7 +321,6 @@ section {
     --color-foreground: #{$color-light};
     --color-dimmed: #{color.mix($color-light, $color-primary, 80%)};
     --color-highlight: #{$color-secondary};
-    --marp-mermaid-muted: #{color.mix($color-light, $color-primary, 50%)};
   }
 
   &:where(.lead) {
@@ -355,7 +344,7 @@ section {
       text-align: center;
     }
 
-    svg[data-marp-mermaid] {
+    svg.pele {
       margin-inline: auto;
     }
 

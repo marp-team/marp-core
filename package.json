@@ -26,7 +26,6 @@
     "url": "https://github.com/marp-team/marp-core"
   },
   "imports": {
-    "#marp-beautiful-mermaid": "./lib/internals/beautiful-mermaid.mjs",
     "#marp-katex": {
       "node": "./lib/internals/katex.node.cjs",
       "default": "./lib/internals/katex.mjs"
@@ -142,7 +141,6 @@
     "@typescript/native": "npm:typescript@^7.1.2",
     "autoprefixer": "^10.7.1",
     "babel-jest": "^30.5.2",
-    "beautiful-mermaid": "^1.1.3",
     "cssnano": "^9.9.0",
     "domino": "^2.1.9",
     "emoji-regex": "10.6.0",
@@ -163,6 +161,7 @@
     "nodemon": "^3.1.15",
     "npm-check-updates": "^23.1.1",
     "npm-run-all2": "^8.0.4",
+    "pele": "^1.13.0",
     "postcss": "^8.5.35",
     "postcss-import": "^16.2.0",
     "postcss-url": "^10.1.4",
@@ -188,8 +187,8 @@
     "@mathjax/mathjax-dsfont-font-extension": "^4.1.3",
     "@mathjax/mathjax-mhchem-font-extension": "^4.1.3",
     "@mathjax/src": "^4.1.3",
-    "beautiful-mermaid": "^1.1.3",
     "katex": "^0.18.2 || ^0.19.0",
+    "pele": "^1.13.0",
     "shiki": "^4.0.2"
   },
   "peerDependenciesMeta": {
@@ -208,10 +207,10 @@
     "@mathjax/src": {
       "optional": true
     },
-    "beautiful-mermaid": {
+    "katex": {
       "optional": true
     },
-    "katex": {
+    "pele": {
       "optional": true
     },
     "shiki": {
@@ -226,7 +225,6 @@
     }
   },
   "publishConfig": {
-    "access": "public",
-    "tag": "next"
+    "access": "public"
   }
 }

@@ -31,15 +31,17 @@ Please also refer to the [built-in theme sources](../themes/) for how to define 
 
 ## [Mermaid diagrams](./markdown.md#mermaid-diagrams)
 
-| Variable                    | Description                | Fallback                     |
-| --------------------------- | -------------------------- | ---------------------------- |
-| `--marp-mermaid-background` | A default background color | `--marp-shiki-background`    |
-| `--marp-mermaid-foreground` | A default foreground color | `--marp-shiki-foreground`    |
-| `--marp-mermaid-accent`     | An accent color            | `--marp-shiki-token-keyword` |
-| `--marp-mermaid-muted`      | A muted color              | `--marp-shiki-token-comment` |
-| `--marp-mermaid-surface`    | A surface color            | `--marp-shiki-background`    |
-| `--marp-mermaid-line`       | A line color               | -                            |
-| `--marp-mermaid-border`     | A border color             | -                            |
+| Variable                     | Description       | Fallback                                 |
+| ---------------------------- | ----------------- | ---------------------------------------- |
+| `--marp-mermaid-background`  | Background        | `--marp-shiki-background`                |
+| `--marp-mermaid-foreground`  | Foreground        | `--marp-shiki-foreground`                |
+| `--marp-mermaid-accent`      | Accent            | `--marp-shiki-token-keyword`             |
+| `--marp-mermaid-muted`       | Muted text        | `--marp-shiki-token-comment`             |
+| `--marp-mermaid-critical`    | Critical tasks    | `--marp-shiki-token-error`               |
+| `--marp-mermaid-surface`     | Node surface      | Diagram background                       |
+| `--marp-mermaid-surface-alt` | Alternate surface | 8% foreground mixed with 92% background  |
+| `--marp-mermaid-line`        | Connecting lines  | Diagram foreground                       |
+| `--marp-mermaid-border`      | Borders           | 40% foreground mixed with 60% background |
 
 If the theme already defines syntax highlighting colors, most of the mermaid diagram colors automatically fall back to them. It's enough to define only colors for highlighting, and set `--marp-mermaid-*` if necessary.
 

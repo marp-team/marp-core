@@ -28,12 +28,12 @@ npm install --save @marp-team/marp-core@next
 
 Since v5, Marp Core has been split into a lightweight core and [optional core plugins](#core-plugins).
 
-| Entrypoint                      | Description                                                                             | Bundled size\* |
-| ------------------------------- | --------------------------------------------------------------------------------------- | -------------- |
-| **`@marp-team/marp-core`**      | Lightweight core with Marp's essential features                                         | 0.5MiB         |
-| **`@marp-team/marp-core/full`** | Full build with all core plugins<br />_(requires installing all optional dependencies)_ | 11.4MiB        |
+| Entrypoint                      | Description                                                                             | Minified\* | Gzipped\* |
+| ------------------------------- | --------------------------------------------------------------------------------------- | ---------- | --------- |
+| **`@marp-team/marp-core`**      | Lightweight core with Marp's essential features                                         | 0.53 MiB   | 0.16 MiB  |
+| **`@marp-team/marp-core/full`** | Full build with all core plugins<br />_(requires installing all optional dependencies)_ | 11.90 MiB  | 2.50 MiB  |
 
-###### \*: Rough estimates for a minified browser ESM build before gzip. The full entrypoint includes all optional dependencies.
+###### \*: Approximate sizes before and after gzip compression. Each entrypoint was bundled separately as a single minified browser ESM file. The full build includes all optional dependencies.
 
 The full build provides a consistent experience across the Marp toolchain. For your own application, we recommend the lightweight core with only the plugins you need.
 
@@ -43,17 +43,17 @@ About the `@marp-team/marp-core/browser` entrypoint, see the [browser helper](./
 
 Marp Core also provides optional plugins for several core features. These often require additional dependencies along with Marp Core.
 
-| Plugin                                     | Feature                                            | Optional dependency                                                                                                                                                                         |
-| ------------------------------------------ | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`@marp-team/marp-core/plugins/shiki`**   | Syntax highlighting powered by [Shiki]             | `shiki`                                                                                                                                                                                     |
-| **`@marp-team/marp-core/plugins/mermaid`** | [Mermaid] rendering powered by [beautiful-mermaid] | `beautiful-mermaid`                                                                                                                                                                         |
-| **`@marp-team/marp-core/plugins/katex`**   | Math typesetting powered by [KaTeX]                | `katex`                                                                                                                                                                                     |
-| **`@marp-team/marp-core/plugins/mathjax`** | Math typesetting powered by [MathJax]              | `@mathjax/src`<br>`@mathjax/mathjax-bbm-font-extension`<br>`@mathjax/mathjax-bboldx-font-extension`<br>`@mathjax/mathjax-dsfont-font-extension`<br>`@mathjax/mathjax-mhchem-font-extension` |
+| Plugin                                     | Feature                                | Optional dependency                                                                                                                                                                         |
+| ------------------------------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`@marp-team/marp-core/plugins/shiki`**   | Syntax highlighting powered by [Shiki] | `shiki`                                                                                                                                                                                     |
+| **`@marp-team/marp-core/plugins/mermaid`** | [Mermaid] rendering powered by [pele]  | `pele`                                                                                                                                                                                      |
+| **`@marp-team/marp-core/plugins/katex`**   | Math typesetting powered by [KaTeX]    | `katex`                                                                                                                                                                                     |
+| **`@marp-team/marp-core/plugins/mathjax`** | Math typesetting powered by [MathJax]  | `@mathjax/src`<br>`@mathjax/mathjax-bbm-font-extension`<br>`@mathjax/mathjax-bboldx-font-extension`<br>`@mathjax/mathjax-dsfont-font-extension`<br>`@mathjax/mathjax-mhchem-font-extension` |
 
-[beautiful-mermaid]: https://github.com/lukilabs/beautiful-mermaid
 [katex]: https://khan.github.io/KaTeX/
 [mathjax]: https://www.mathjax.org/
 [mermaid]: https://github.com/mermaid-js/mermaid
+[pele]: https://pele.run/
 [shiki]: https://shiki.style/
 
 To use `@marp-team/marp-core/full`, install every optional dependency along with Marp Core:
@@ -62,7 +62,7 @@ To use `@marp-team/marp-core/full`, install every optional dependency along with
 npm install --save \
   @marp-team/marp-core@next \
   shiki \
-  beautiful-mermaid \
+  pele \
   katex \
   @mathjax/src \
   @mathjax/mathjax-bbm-font-extension \
@@ -73,18 +73,16 @@ npm install --save \
 
 ## Usage
 
-Marp Core provides the **`Marp`** class, inherited from [Marpit], so its basic usage is the same as Marpit.
+Marp Core provides the **`Marp`** class, inherited from [Marpit], so **its basic usage is the same as Marpit.**
 
 ```javascript
-import { Marp } from '@marp-team/marp-core'
+import { Marp } from '@marp-team/marp-core' // Lightweight core
 
 const marp = new Marp()
 const { html, css } = marp.render('# Hello, marp-core!')
 ```
 
-Use `@marp-team/marp-core/full` instead when you want the full build.
-
-See the [Marpit usage documentation](https://marpit.marp.app/usage) for more details.
+Also refer to the [Marpit usage documentation](https://marpit.marp.app/usage) about the basic usage and interfaces.
 
 ### With plugins
 
@@ -98,7 +96,18 @@ import shikiPlugin from '@marp-team/marp-core/plugins/shiki'
 const marp = new Marp().use(shikiPlugin()).use(katexPlugin())
 ```
 
-You can also add any Marpit-compatible plugin.
+You can also add any [Marpit-compatible plugins](https://marpit.marp.app/usage?id=extend-by-plugins).
+
+### Full build
+
+Use `@marp-team/marp-core/full` for the full build with all optional plugins.
+
+```javascript
+import { Marp } from '@marp-team/marp-core/full' // Full build with all optional plugins
+
+const marp = new Marp()
+const { html, css } = marp.render('# Hello, marp-core!')
+```
 
 ## Documentation
 

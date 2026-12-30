@@ -89,8 +89,12 @@ pre {
   }
 }
 
-svg[data-marp-mermaid] {
+svg.pele {
   max-height: 563px; // Slide height - padding * 2
+
+  .pele-actor-actor {
+    --_b: var(--fgColor-default);
+  }
 }
 
 header,
@@ -156,7 +160,7 @@ section {
   );
 
   /* Colors for Mermaid diagrams */
-  --marp-mermaid-border: var(--borderColor-default);
+  --marp-mermaid-accent: var(--fgColor-accent);
 
   display: block;
   font-size: 29px;

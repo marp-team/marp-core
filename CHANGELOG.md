@@ -2,8 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
 - Upgrade Marpit to [v3.2.4](https://github.com/marp-team/marpit/releases/v3.2.4) ([#443](https://github.com/marp-team/marp-core/pull/443))
 - Upgrade Node.js and dependent packages ([#443](https://github.com/marp-team/marp-core/pull/443))
+- Replace mermaid diagram renderer from `beautiful-mermaid` to `pele` ([#441](https://github.com/marp-team/marp-core/issues/441), [#442](https://github.com/marp-team/marp-core/pull/442))
 
 ## v5.0.2 - 2026-09-04
 

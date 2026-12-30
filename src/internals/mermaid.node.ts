@@ -1,9 +1,8 @@
-import type { renderMermaidSVG } from 'beautiful-mermaid'
+import type { detectType as detect, render } from 'pele'
 
-export const beautifulMermaid: typeof renderMermaidSVG = (...args) => {
-  const bm =
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    require('#marp-beautiful-mermaid') as typeof import('beautiful-mermaid')
+const loadPele = (): typeof import('pele') =>
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  require('pele')
 
-  return bm.renderMermaidSVG(...args)
-}
+export const detectType: typeof detect = (text) => loadPele().detectType(text)
+export const pele: typeof render = (...args) => loadPele().render(...args)
