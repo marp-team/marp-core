@@ -1,4 +1,4 @@
-import type { RenderRule } from 'markdown-it/lib/renderer.mjs'
+import type { RendererRule } from 'markdown-it'
 import type { Marp } from '../marp'
 import { marpPlugin } from '../plugin'
 import { getMathContext, setMathContext, getMathLibrary } from './context'
@@ -114,7 +114,7 @@ export const markdown = marpPlugin((md) => {
   )
 
   const getRenderer =
-    (type: 'blockRenderer' | 'inlineRenderer'): RenderRule =>
+    (type: 'blockRenderer' | 'inlineRenderer'): RendererRule =>
     (tokens, idx, ...rest) => {
       const lib = getMathLibrary(marp)
 

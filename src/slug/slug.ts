@@ -53,7 +53,7 @@ export const markdown = marpPlugin((md) => {
 
     for (const token of state.tokens) {
       if (token.type === 'marpit_slide_open') {
-        const tokenId = token.attrGet('id')
+        const tokenId = token.attrGet('id')?.toString()
         if (tokenId != null) slugs.set(tokenId, 0)
       }
     }
@@ -67,7 +67,7 @@ export const markdown = marpPlugin((md) => {
         targetHeadingContents = []
       } else if (targetHeading) {
         if (token.type === 'heading_close') {
-          let slug = token.attrGet('id')
+          let slug = token.attrGet('id')?.toString()
 
           if (slug == null) {
             slug = opts.slugifier(
