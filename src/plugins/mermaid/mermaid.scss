@@ -1,3 +1,8 @@
+section {
+  // Custom first series color for Mermaid diagrams, for better color with built-in themes
+  --pele-series-1: #4a61d9;
+}
+
 :where(svg.pele) {
   --pele-bg: var(
     --marp-mermaid-background,
@@ -11,21 +16,47 @@
     --marp-mermaid-muted,
     var(--marp-shiki-token-comment, light-dark(#6e6e6e, #999))
   );
-  --pele-line: var(--marp-mermaid-line, var(--pele-fg));
-  --pele-surface: var(--marp-mermaid-surface, var(--pele-bg));
-  --pele-surface-alt: var(--marp-mermaid-surface-alt, var(--pele-bg));
-  --pele-border: var(--marp-mermaid-border, var(--pele-line));
   --pele-accent: var(
     --marp-mermaid-accent,
-    var(--marp-shiki-token-keyword, #5b7bd5)
+    var(--marp-shiki-token-keyword, light-dark(#205ea6, #7bb6ff))
   );
   --pele-critical: var(
     --marp-mermaid-critical,
-    var(--marp-shiki-token-error, #e45756)
+    var(--marp-shiki-token-error, light-dark(#cf222e, #ff7b72))
+  );
+  --pele-surface: var(--marp-mermaid-surface, var(--pele-bg));
+  --pele-surface-alt: var(
+    --marp-mermaid-surface-alt,
+    color-mix(in srgb, var(--pele-fg) 8%, var(--pele-bg))
+  );
+  --pele-line: var(--marp-mermaid-line, var(--pele-fg));
+  --pele-border: var(
+    --marp-mermaid-border,
+    color-mix(in srgb, var(--pele-fg) 40%, var(--pele-bg))
   );
 
   display: block;
   width: fit-content;
   max-width: 100%;
   height: auto;
+
+  // Treemap headers sit on a translucent tint of the series color.
+  :where(.pele-treemap .pele-section > rect[fill-opacity] ~ text) {
+    fill: inherit;
+  }
+
+  // Only labels inside solid Gantt bars have a fill attribute.
+  :where(.pele-task .pele-label[fill]) {
+    fill: light-dark(var(--pele-bg), var(--pele-fg-on-light, #000));
+  }
+
+  @supports (fill: contrast-color(red)) {
+    :where(.pele-task .pele-label[fill]) {
+      fill: light-dark(var(--pele-bg), contrast-color(var(--pele-accent)));
+    }
+
+    :where(.pele-task.pele-crit .pele-label[fill]) {
+      fill: light-dark(var(--pele-bg), contrast-color(var(--pele-critical)));
+    }
+  }
 }

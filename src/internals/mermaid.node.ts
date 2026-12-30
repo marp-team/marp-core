@@ -1,9 +1,8 @@
-import type { render } from 'pele'
+import type { detectType as detect, render } from 'pele'
 
-export const pele: typeof render = (...args) => {
-  const peleModule =
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    require('pele') as typeof import('pele')
+const loadPele = (): typeof import('pele') =>
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  require('pele')
 
-  return peleModule.render(...args)
-}
+export const detectType: typeof detect = (text) => loadPele().detectType(text)
+export const pele: typeof render = (...args) => loadPele().render(...args)

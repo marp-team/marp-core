@@ -160,7 +160,7 @@ section {
   );
 
   /* Colors for Mermaid diagrams */
-  --marp-mermaid-border: var(--borderColor-default);
+  --marp-mermaid-accent: var(--fgColor-accent);
 
   display: block;
   font-size: 29px;

@@ -220,12 +220,6 @@ section {
   --marp-mermaid-background: var(--color-background);
   --marp-mermaid-foreground: var(--color-foreground);
   --marp-mermaid-muted: var(--color-dimmed);
-  --marp-mermaid-line: var(--color-foreground);
-  --marp-mermaid-surface: var(--color-background);
-  --marp-mermaid-surface-alt: light-dark(
-    #{color.mix($color-dark, $color-light, 10%)},
-    #{color.mix($color-light, $color-dark, 10%)}
-  );
 
   color-scheme: light;
   background-color: var(--color-background);
@@ -327,7 +321,6 @@ section {
     --color-foreground: #{$color-light};
     --color-dimmed: #{color.mix($color-light, $color-primary, 80%)};
     --color-highlight: #{$color-secondary};
-    --marp-mermaid-muted: #{color.mix($color-light, $color-primary, 50%)};
   }
 
   &:where(.lead) {
