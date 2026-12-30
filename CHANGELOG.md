@@ -10,16 +10,6 @@
 
 ## v5.0.2 - 2026-09-04
 
-> [!IMPORTANT]
->
-> Marp Core v5 is a release candidate. You can install it with the `next` tag:
->
-> ```
-> npm install --save @marp-team/marp-core@next
-> ```
->
-> If you are upgrading from v4, see the [v4-to-v5 migration guide](./docs/migration-v5.md).
-
 ### Changed
 
 - Upgrade Marpit to [v3.2.3](https://github.com/marp-team/marpit/releases/v3.2.3) ([#438](https://github.com/marp-team/marp-core/pull/438))
