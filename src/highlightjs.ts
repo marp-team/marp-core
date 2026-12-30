@@ -126,6 +126,10 @@ export const generateHighlightJSInstance = () => {
     'fortran',
     require('highlight.js/lib/languages/fortran'),
   )
+  hljs.registerLanguage(
+    'freedesktop',
+    require('highlight.js/lib/languages/freedesktop'),
+  )
   hljs.registerLanguage('fsharp', require('highlight.js/lib/languages/fsharp'))
   hljs.registerLanguage('gams', require('highlight.js/lib/languages/gams'))
   hljs.registerLanguage('gauss', require('highlight.js/lib/languages/gauss'))

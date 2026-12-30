@@ -4,26 +4,23 @@
  * @see https://github.com/waylonflinn/markdown-it-katex/blob/master/test/fixtures/default.txt
  */
 
-import MarkdownIt from 'markdown-it'
+import markdownIt from 'markdown-it'
 import { markdown as mathPlugin } from '../../src/math/math'
 
 const countMath = (stt) => stt.split('class="katex"').length - 1
 const countBlockMath = (stt) => stt.split('class="katex-display"').length - 1
 
 describe('markdown-it math plugin for KaTeX', () => {
-  const md = new MarkdownIt()
-
-  md.marpit = { options: { math: 'katex' } }
-
   // Mock Marpit instance
-  md.use(() => {
-    Object.assign(md.marpit, {
+  const md = Object.assign(markdownIt(), {
+    marpit: {
+      options: { math: 'katex' },
       customDirectives: { global: {} },
       lastGlobalDirectives: {},
-    })
-    md.core.ruler.push('marpit_directives_global_parse', () => {
-      // no ops
-    })
+    },
+  })
+  md.core.ruler.push('marpit_directives_global_parse', () => {
+    // no ops
   })
   md.use(mathPlugin)
 
