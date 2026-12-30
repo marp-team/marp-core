@@ -15,8 +15,10 @@ describe('#marp-mermaid for Node.js', () => {
   })
 
   it('requires pele lazily only when used', async () => {
+    const mockDetectType = jest.fn(() => 'flowchart')
     const mockRenderMermaidSVG = jest.fn(() => '<svg>mermaid</svg>')
     const mockPele = jest.fn(() => ({
+      detectType: mockDetectType,
       render: mockRenderMermaidSVG,
     }))
 
@@ -24,10 +26,14 @@ describe('#marp-mermaid for Node.js', () => {
 
     try {
       await jest.isolateModulesAsync(async () => {
-        const { pele } = await import('../../src/internals/mermaid.node')
+        const { detectType, pele } =
+          await import('../../src/internals/mermaid.node')
         expect(mockPele).not.toHaveBeenCalled()
 
         // Load pele lazily on first use
+        expect(detectType('flowchart TD\nA --> B')).toBe('flowchart')
+        expect(mockDetectType).toHaveBeenCalledWith('flowchart TD\nA --> B')
+        expect(mockPele).toHaveBeenCalledTimes(1)
         expect(pele('flowchart TD\nA --> B')).toBe('<svg>mermaid</svg>')
         expect(mockPele).toHaveBeenCalledTimes(1)
         expect(mockRenderMermaidSVG).toHaveBeenCalledWith(

@@ -1723,6 +1723,30 @@ $$"
           expect(doc.querySelectorAll('pre, code')).toHaveLength(0)
         })
 
+        it.each(['throws', 'returns an incomplete palette'])(
+          'still renders a pie when the palette lookup %s',
+          async (failure) => {
+            await jest.isolateModulesAsync(async () => {
+              const renderer = await import('../src/internals/mermaid')
+              const { default: plugin } = await import('../src/plugins/mermaid')
+              const render = jest.spyOn(renderer, 'pele')
+              render.mockImplementationOnce(() => {
+                if (failure === 'throws') throw new Error('Palette unavailable')
+                return mermaid.pele('pie\n  "A": 1')
+              })
+
+              const md = new MarpBase().use(plugin()).markdown
+              const source = 'pie\n  "A": 3\n  "B": 5\n'
+              const html = md.render('```mermaid\n' + source + '```')
+              expect(html).toContain('class="pele pele-pie"')
+              expect(render).toHaveBeenLastCalledWith(
+                source,
+                expect.objectContaining({ config: undefined }),
+              )
+            })
+          },
+        )
+
         it("uses Pele's series colors for label contrast except for Marp's blue", () => {
           const diagram =
             'pie\n' +
