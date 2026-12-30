@@ -69,7 +69,6 @@ export const postcssOptimizeDefaultTheme = (): Plugin => {
                   if (normalizedTagName === 'section') {
                     tag.parent!.insertAfter(
                       tag,
-                      // eslint-disable-next-line import-x/no-named-as-default-member
                       postcssSelectorParser.pseudo({
                         value: ':where(.invert)',
                       }),

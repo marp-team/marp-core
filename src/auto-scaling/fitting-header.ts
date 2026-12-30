@@ -1,8 +1,6 @@
-import type MarkdownIt from 'markdown-it'
+import type { Token } from 'markdown-it'
 import { marpPlugin } from '../plugin'
 import { isEnabledAutoScaling } from './utils'
-
-type Token = ReturnType<MarkdownIt['parse']>[number]
 
 export const fittingHeaderPlugin = marpPlugin((md) => {
   const { heading_open } = md.renderer.rules

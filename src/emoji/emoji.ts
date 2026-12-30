@@ -1,13 +1,11 @@
 import twemoji from '@twemoji/api'
 import emojiRegex from 'emoji-regex'
-import type MarkdownIt from 'markdown-it'
+import type { MarkdownIt, RendererRule, Token } from 'markdown-it'
 import { full as markdownItEmoji } from 'markdown-it-emoji'
 import { marpPlugin } from '../plugin'
 import twemojiCSS from './twemoji.scss?inline'
 
-type RenderRule = NonNullable<MarkdownIt['renderer']['rules'][string]>
 type RuleCore = Parameters<MarkdownIt['core']['ruler']['push']>[1]
-type Token = ReturnType<MarkdownIt['parse']>[number]
 
 export interface EmojiOptions {
   shortcode?: boolean | 'twemoji'
@@ -40,7 +38,7 @@ export const markdown = marpPlugin((md) => {
       size: twemojiExt === 'svg' ? 'svg' : undefined,
     })
 
-  const twemojiRenderer: RenderRule = (tokens, idx) =>
+  const twemojiRenderer: RendererRule = (tokens, idx) =>
     twemojiParse(tokens[idx].content)
 
   if (opts.shortcode) {

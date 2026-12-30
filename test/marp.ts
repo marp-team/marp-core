@@ -1,4 +1,4 @@
-import { load, CheerioOptions } from 'cheerio'
+import { createDocument } from 'domino'
 import postcss, { Rule } from 'postcss'
 import { elements } from '../src/custom-elements/definitions'
 import { EmojiOptions } from '../src/emoji/emoji'
@@ -16,49 +16,41 @@ afterEach(() => jest.restoreAllMocks())
 describe('Marp (Full bundle)', () => {
   const marp = (opts?: MarpOptions): Marp => new Marp(opts)
 
-  const loadCheerio = (html: string, opts?: CheerioOptions) =>
-    load(html, {
-      ...opts,
-      xml: {
-        lowerCaseAttributeNames: false,
-        lowerCaseTags: false,
-        ...(typeof opts?.xml === 'object' ? opts.xml : {}),
-      },
-    })
-
   it('extends base Marp class', () => expect(marp()).toBeInstanceOf(MarpBase))
 
   describe('markdown option', () => {
     it('renders breaks as <br> element', () => {
-      const $ = load(marp().markdown.render('hard\nbreak'))
-      expect($('br')).toHaveLength(1)
+      const doc = createDocument(marp().markdown.render('hard\nbreak'))
+      expect(doc.querySelectorAll('br')).toHaveLength(1)
     })
 
     it('has enabled table syntax', () => {
-      const $ = load(marp().markdown.render('|a|b|\n|-|-|\n|c|d|'))
-      expect($('table > thead > tr > th')).toHaveLength(2)
-      expect($('table > tbody > tr > td')).toHaveLength(2)
+      const doc = createDocument(marp().markdown.render('|a|b|\n|-|-|\n|c|d|'))
+      expect(doc.querySelectorAll('table > thead > tr > th')).toHaveLength(2)
+      expect(doc.querySelectorAll('table > tbody > tr > td')).toHaveLength(2)
     })
 
     it('converts URL to hyperlink', () => {
       const address = 'https://www.google.com/'
-      const $ = load(marp().markdown.render(address))
-      expect($(`a[href="${address}"]`).text()).toBe(address)
+      const doc = createDocument(marp().markdown.render(address))
+      expect(doc.querySelector(`a[href="${address}"]`)!.textContent).toBe(
+        address,
+      )
     })
 
     it('has enabled strikethrough syntax', () => {
-      const $ = load(marp().markdown.render('~~strikethrough~~'))
-      expect($('s')).toHaveLength(1)
+      const doc = createDocument(marp().markdown.render('~~strikethrough~~'))
+      expect(doc.querySelectorAll('s')).toHaveLength(1)
     })
 
     it('can enable typographer option by markdown option', () => {
-      const $original = load(marp().markdown.render('"(c)"'))
-      expect($original('p').text()).toBe('"(c)"')
+      const originalDoc = createDocument(marp().markdown.render('"(c)"'))
+      expect(originalDoc.querySelector('p')!.textContent).toBe('"(c)"')
 
-      const $ = load(
+      const doc = createDocument(
         marp({ markdown: { typographer: true } }).markdown.render('"(c)"'),
       )
-      expect($('p').text()).toBe('“©”')
+      expect(doc.querySelector('p')!.textContent).toBe('“©”')
     })
   })
 
@@ -90,9 +82,11 @@ describe('Marp (Full bundle)', () => {
     describe('shortcode option', () => {
       it('converts emoji shorthand to twemoji image by default', () => {
         const { html, css } = marp().render('# :heart:')
-        const $ = load(html)
+        const doc = createDocument(html)
 
-        expect($('h1 > img[data-marp-twemoji][alt="❤️"]')).toHaveLength(1)
+        expect(
+          doc.querySelectorAll('h1 > img[data-marp-twemoji][alt="❤️"]'),
+        ).toHaveLength(1)
         expect(css).toContain('img[data-marp-twemoji]')
       })
 
@@ -102,13 +96,13 @@ describe('Marp (Full bundle)', () => {
         it('converts emoji shorthand to unicode emoji', () => {
           const { render } = marp({ emoji })
 
-          const $heart = load(render('# :heart:').html)
-          expect($heart('h1').html()).toBe('\u2764\ufe0f')
+          const heartDoc = createDocument(render('# :heart:').html)
+          expect(heartDoc.querySelector('h1')!.innerHTML).toBe('\u2764\ufe0f')
 
-          const $smiling = load(
+          const smilingDoc = createDocument(
             render('# :smiling_face_with_three_hearts:').html,
           )
-          expect($smiling('h1').html()).toBe('\u{1f970}')
+          expect(smilingDoc.querySelector('h1')!.innerHTML).toBe('\u{1f970}')
         })
       })
 
@@ -116,8 +110,8 @@ describe('Marp (Full bundle)', () => {
         const emoji: EmojiOptions = { shortcode: false }
 
         it('does not convert emoji shorthand', () => {
-          const $ = load(marp({ emoji }).render('# :heart:').html)
-          expect($('h1').html()).toBe(':heart:')
+          const doc = createDocument(marp({ emoji }).render('# :heart:').html)
+          expect(doc.querySelector('h1')!.innerHTML).toBe(':heart:')
         })
       })
     })
@@ -128,22 +122,30 @@ describe('Marp (Full bundle)', () => {
 
         it('converts unicode emoji to twemoji image', () => {
           const { html, css } = instance.render('# 👍')
-          const $ = load(html)
+          const doc = createDocument(html)
 
-          expect($('h1 > img[data-marp-twemoji][alt="👍"]')).toHaveLength(1)
+          expect(
+            doc.querySelectorAll('h1 > img[data-marp-twemoji][alt="👍"]'),
+          ).toHaveLength(1)
           expect(css).toContain('img[data-marp-twemoji]')
 
           // Inline code
-          const $inline = load(instance.render('`👍`').html)
-          expect($inline('code > img[data-marp-twemoji]')).toHaveLength(1)
+          const inlineDoc = createDocument(instance.render('`👍`').html)
+          expect(
+            inlineDoc.querySelectorAll('code > img[data-marp-twemoji]'),
+          ).toHaveLength(1)
 
           // Code block
-          const $block = load(instance.render('```\n👍\n```').html)
-          expect($block('pre > code img[data-marp-twemoji]')).toHaveLength(1)
+          const blockDoc = createDocument(instance.render('```\n👍\n```').html)
+          expect(
+            blockDoc.querySelectorAll('pre > code img[data-marp-twemoji]'),
+          ).toHaveLength(1)
 
           // Fence
-          const $fence = load(instance.render('\t👍👍👍').html)
-          expect($fence('pre > code img[data-marp-twemoji]')).toHaveLength(3)
+          const fenceDoc = createDocument(instance.render('\t👍👍👍').html)
+          expect(
+            fenceDoc.querySelectorAll('pre > code img[data-marp-twemoji]'),
+          ).toHaveLength(3)
         })
 
         it('does not convert unicode emoji in HTML attribute', () => {
@@ -152,11 +154,15 @@ describe('Marp (Full bundle)', () => {
         })
 
         it('follows variation sequence', () => {
-          const $text = load(instance.render('# ➡\u{fe0e}').html)
-          expect($text('h1 > img[data-marp-twemoji]')).toHaveLength(0)
+          const textDoc = createDocument(instance.render('# ➡\u{fe0e}').html)
+          expect(
+            textDoc.querySelectorAll('h1 > img[data-marp-twemoji]'),
+          ).toHaveLength(0)
 
-          const $emoji = load(instance.render('# ➡\u{fe0f}').html)
-          expect($emoji('h1 > img[data-marp-twemoji]')).toHaveLength(1)
+          const emojiDoc = createDocument(instance.render('# ➡\u{fe0f}').html)
+          expect(
+            emojiDoc.querySelectorAll('h1 > img[data-marp-twemoji]'),
+          ).toHaveLength(1)
         })
       })
 
@@ -192,8 +198,8 @@ describe('Marp (Full bundle)', () => {
         new Marp({ emoji: { twemoji } })
 
       const emojiSrc = (emoji: string, marp = instance()) => {
-        const $ = load(marp.render(`# ${emoji}`).html)
-        return $('h1 > img').attr('src')
+        const doc = createDocument(marp.render(`# ${emoji}`).html)
+        return doc.querySelector('h1 > img')!.getAttribute('src')
       }
 
       it('uses SVG via jsDelivr CDN by default', () => {
@@ -230,139 +236,177 @@ describe('Marp (Full bundle)', () => {
   describe('html option', () => {
     describe('with default option', () => {
       it('allows known HTML tags by default', () => {
-        const $b = load(marp().render('<b>abc</b>').html)
-        expect($b('b')).toHaveLength(1)
+        const bDoc = createDocument(marp().render('<b>abc</b>').html)
+        expect(bDoc.querySelectorAll('b')).toHaveLength(1)
 
-        const $span = load(marp().render('<span>abc</span>').html)
-        expect($span('span')).toHaveLength(1)
+        const spanDoc = createDocument(marp().render('<span>abc</span>').html)
+        expect(spanDoc.querySelectorAll('span')).toHaveLength(1)
 
-        const $div = load(marp().render('<div class="test">abc</div>').html)
-        expect($div('div.test')).toHaveLength(1)
+        const divDoc = createDocument(
+          marp().render('<div class="test">abc</div>').html,
+        )
+        expect(divDoc.querySelectorAll('div.test')).toHaveLength(1)
 
-        const $br = load(marp().render('allow<br>break').html)
-        expect($br('br')).toHaveLength(1)
+        const brDoc = createDocument(marp().render('allow<br>break').html)
+        expect(brDoc.querySelectorAll('br')).toHaveLength(1)
 
-        const $aHref = load(
+        const aHrefDoc = createDocument(
           marp().render('<a href="https://example.com/">link</a>').html,
         )
-        expect($aHref('a[href="https://example.com/"]')).toHaveLength(1)
+        expect(
+          aHrefDoc.querySelectorAll('a[href="https://example.com/"]'),
+        ).toHaveLength(1)
 
-        const $img = load(
+        const imgDoc = createDocument(
           marp().render(
             '<img src="https://example.com/hello.jpg" alt="Hello" />',
           ).html,
         )
         expect(
-          $img('img[src="https://example.com/hello.jpg"][alt="Hello"]'),
+          imgDoc.querySelectorAll(
+            'img[src="https://example.com/hello.jpg"][alt="Hello"]',
+          ),
         ).toHaveLength(1)
 
-        const $imgLocal = load(
+        const imgLocalDoc = createDocument(
           marp().render('<img src="./hello.jpg" alt="Hello" />').html,
         )
-        expect($imgLocal('img[src="./hello.jpg"][alt="Hello"]')).toHaveLength(1)
+        expect(
+          imgLocalDoc.querySelectorAll('img[src="./hello.jpg"][alt="Hello"]'),
+        ).toHaveLength(1)
 
-        const $imgAbsolute = load(
+        const imgAbsoluteDoc = createDocument(
           marp().render('<img src="/hello.jpg" alt="Hello" />').html,
         )
-        expect($imgAbsolute('img[src="/hello.jpg"][alt="Hello"]')).toHaveLength(
-          1,
-        )
+        expect(
+          imgAbsoluteDoc.querySelectorAll('img[src="/hello.jpg"][alt="Hello"]'),
+        ).toHaveLength(1)
 
-        const $imgSameSchema = load(
+        const imgSameSchemaDoc = createDocument(
           marp().render('<img src="//example.com/hello.jpg" alt="Hello" />')
             .html,
         )
         expect(
-          $imgSameSchema('img[src="//example.com/hello.jpg"][alt="Hello"]'),
+          imgSameSchemaDoc.querySelectorAll(
+            'img[src="//example.com/hello.jpg"][alt="Hello"]',
+          ),
         ).toHaveLength(1)
 
-        const $imgData = load(
+        const imgDataDoc = createDocument(
           marp().render(
             `<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" alt="Hello" />`,
           ).html,
         )
         expect(
-          $imgData('img[src^="data:image/svg+xml"][alt="Hello"]'),
+          imgDataDoc.querySelectorAll(
+            'img[src^="data:image/svg+xml"][alt="Hello"]',
+          ),
         ).toHaveLength(1)
 
-        const $imgSrcSet = load(
+        const imgSrcSetDoc = createDocument(
           marp().render(
             '<img src="hello.jpg" alt="Hello" srcset="hello@2x.jpg 2x, data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7 3x" />',
           ).html,
         )
         expect(
-          $imgSrcSet(
+          imgSrcSetDoc.querySelectorAll(
             'img[src="hello.jpg"][srcset="hello@2x.jpg 2x, data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7 3x"]',
           ),
         ).toHaveLength(1)
 
-        const $pDir = load(marp().render('<p dir="ltr">ltr</p>').html)
-        expect($pDir('p[dir="ltr"]')).toHaveLength(1)
+        const pDirDoc = createDocument(
+          marp().render('<p dir="ltr">ltr</p>').html,
+        )
+        expect(pDirDoc.querySelectorAll('p[dir="ltr"]')).toHaveLength(1)
 
-        const $pDirNormalize = load(marp().render('<p dir="LTR">ltr</p>').html)
-        expect($pDirNormalize('p[dir="ltr"]')).toHaveLength(1)
+        const pDirNormalizeDoc = createDocument(
+          marp().render('<p dir="LTR">ltr</p>').html,
+        )
+        expect(pDirNormalizeDoc.querySelectorAll('p[dir="ltr"]')).toHaveLength(
+          1,
+        )
       })
 
       it('does not allow some insecure and invalid elements/attributes', () => {
         // Insecure elements
         expect(
-          load(
+          createDocument(
             marp({ script: false }).render('<script>alert(1)</script>').html,
-          )('script'),
+          ).querySelectorAll('script'),
         ).toHaveLength(0)
-        expect(load(marp().render('<input />').html)('input')).toHaveLength(0)
-        expect(load(marp().render('<button />').html)('button')).toHaveLength(0)
+        expect(
+          createDocument(marp().render('<input />').html).querySelectorAll(
+            'input',
+          ),
+        ).toHaveLength(0)
+        expect(
+          createDocument(marp().render('<button />').html).querySelectorAll(
+            'button',
+          ),
+        ).toHaveLength(0)
 
         // Insecure attributes
-        const $onclick = load(
+        const onclickDoc = createDocument(
           marp().render('<a href="#" onclick="alert(1)">test</a>').html,
         )
-        expect($onclick('a')).toHaveLength(1)
-        expect($onclick('a[onclick]')).toHaveLength(0)
+        expect(onclickDoc.querySelectorAll('a')).toHaveLength(1)
+        expect(onclickDoc.querySelectorAll('a[onclick]')).toHaveLength(0)
 
-        const $javascriptSchema = load(
+        const javascriptSchemaDoc = createDocument(
           marp().render('<a href="javascript:alert(1)">test</a>').html,
         )
-        expect($javascriptSchema('a[href]')).toHaveLength(1)
-        expect($javascriptSchema('a[href^="javascript:"]')).toHaveLength(0)
+        expect(javascriptSchemaDoc.querySelectorAll('a[href]')).toHaveLength(1)
+        expect(
+          javascriptSchemaDoc.querySelectorAll('a[href^="javascript:"]'),
+        ).toHaveLength(0)
 
-        const $dataSchema = load(
+        const dataSchemaDoc = createDocument(
           marp().render(
             "<a href='data:text/html,<script>alert(1)</script>'>test</a>",
           ).html,
         )
-        expect($dataSchema('a[href]')).toHaveLength(1)
-        expect($dataSchema('a[href^="data:text/html"]')).toHaveLength(0)
+        expect(dataSchemaDoc.querySelectorAll('a[href]')).toHaveLength(1)
+        expect(
+          dataSchemaDoc.querySelectorAll('a[href^="data:text/html"]'),
+        ).toHaveLength(0)
 
         // Invalid schema
-        const $ftpSchema = load(
+        const ftpSchemaDoc = createDocument(
           marp().render('<a href="ftp://example.com">test</a>').html,
         )
-        expect($ftpSchema('a[href]')).toHaveLength(1)
-        expect($ftpSchema('a[href^="ftp:"]')).toHaveLength(0)
+        expect(ftpSchemaDoc.querySelectorAll('a[href]')).toHaveLength(1)
+        expect(ftpSchemaDoc.querySelectorAll('a[href^="ftp:"]')).toHaveLength(0)
 
-        const $mailtoSchema = load(
+        const mailtoSchemaDoc = createDocument(
           marp().render("<a href='mailto:test@example.com'>mail</a>").html,
         )
-        expect($mailtoSchema('a[href]')).toHaveLength(1)
-        expect($mailtoSchema('a[href^="mailto:"]')).toHaveLength(0)
+        expect(mailtoSchemaDoc.querySelectorAll('a[href]')).toHaveLength(1)
+        expect(
+          mailtoSchemaDoc.querySelectorAll('a[href^="mailto:"]'),
+        ).toHaveLength(0)
 
-        const $imgSrcSet = load(
+        const imgSrcSetDoc = createDocument(
           marp().render(
             '<img src="hello.jpg" alt="Hello" srcset="hello@2x.jpg 2x, unknown:unknown.jpg 2x" />',
           ).html,
         )
-        expect($imgSrcSet('img[src="hello.jpg"]')).toHaveLength(1)
         expect(
-          $imgSrcSet('img[src="hello.jpg"][srcset*="unknown"]'),
+          imgSrcSetDoc.querySelectorAll('img[src="hello.jpg"]'),
+        ).toHaveLength(1)
+        expect(
+          imgSrcSetDoc.querySelectorAll(
+            'img[src="hello.jpg"][srcset*="unknown"]',
+          ),
         ).toHaveLength(0)
 
         // Invalid attributes
-        const $pDirUnknown = load(
+        const pDirUnknownDoc = createDocument(
           marp().render('<p dir="unknown">unknown</p>').html,
         )
-        expect($pDirUnknown('p[dir]')).toHaveLength(1)
-        expect($pDirUnknown('p[dir="unknown"]')).toHaveLength(0)
+        expect(pDirUnknownDoc.querySelectorAll('p[dir]')).toHaveLength(1)
+        expect(
+          pDirUnknownDoc.querySelectorAll('p[dir="unknown"]'),
+        ).toHaveLength(0)
       })
 
       it('renders void element with normalized', () => {
@@ -386,10 +430,10 @@ describe('Marp (Full bundle)', () => {
       it('does not sanitize header and footer', () => {
         // https://github.com/yhatt/marp/issues/243
         const markdown = '<!--\nheader: "**header**"\nfooter: "*footer*"\n-->'
-        const $ = load(marp().render(markdown).html)
+        const doc = createDocument(marp().render(markdown).html)
 
-        expect($('header > strong')).toHaveLength(1)
-        expect($('footer > em')).toHaveLength(1)
+        expect(doc.querySelectorAll('header > strong')).toHaveLength(1)
+        expect(doc.querySelectorAll('footer > em')).toHaveLength(1)
       })
 
       it('sanitizes CDATA section', () => {
@@ -410,7 +454,9 @@ describe('Marp (Full bundle)', () => {
 
       it('allows any HTML tag', () => {
         const { html } = m.render('<b data-custom="test">abc</b>')
-        expect(load(html)('b[data-custom="test"]')).toHaveLength(1)
+        expect(
+          createDocument(html).querySelectorAll('b[data-custom="test"]'),
+        ).toHaveLength(1)
       })
 
       it('renders void element with normalized', () => {
@@ -491,7 +537,7 @@ function complex(a,b)
     describe('with false', () => {
       it('sanitizes tags', () => {
         const { html } = marp({ html: false }).render('sanitize<br>break')
-        expect(load(html)('br')).toHaveLength(0)
+        expect(createDocument(html).querySelectorAll('br')).toHaveLength(0)
       })
     })
 
@@ -500,19 +546,19 @@ function complex(a,b)
       const html = { img: ['src'], p: ['class'] }
 
       it('allows tags and attributes in allowlist', () => {
-        const $ = load(marp({ html }).render(md).html)
+        const doc = createDocument(marp({ html }).render(md).html)
 
-        expect($('p')).toHaveLength(2)
-        expect($('p.class')).toHaveLength(1)
-        expect($('p[title]')).toHaveLength(0)
+        expect(doc.querySelectorAll('p')).toHaveLength(2)
+        expect(doc.querySelectorAll('p.class')).toHaveLength(1)
+        expect(doc.querySelectorAll('p[title]')).toHaveLength(0)
       })
 
       it('allows using html option passed to markdown-it option', () => {
-        const $ = load(marp({ markdown: { html } }).render(md).html)
+        const doc = createDocument(marp({ markdown: { html } }).render(md).html)
 
-        expect($('p')).toHaveLength(2)
-        expect($('p.class')).toHaveLength(1)
-        expect($('p[title]')).toHaveLength(0)
+        expect(doc.querySelectorAll('p')).toHaveLength(2)
+        expect(doc.querySelectorAll('p.class')).toHaveLength(1)
+        expect(doc.querySelectorAll('p[title]')).toHaveLength(0)
       })
 
       it('renders void element with normalized', () => {
@@ -636,7 +682,7 @@ function complex(a,b)
       instance.markdown.set({ html: { b: [] } })
 
       const { html } = instance.render('<b>abc</b>')
-      expect(load(html)('b')).toHaveLength(1)
+      expect(createDocument(html).querySelectorAll('b')).toHaveLength(1)
     })
   })
 
@@ -654,9 +700,9 @@ function complex(a,b)
           marp({ math: { lib: 'mathjax' } }),
         ]) {
           const { html } = instance.render(`${inline}\n\n${block}`)
-          const $ = load(html)
+          const doc = createDocument(html)
 
-          expect($('.MathJax')).toHaveLength(2)
+          expect(doc.querySelectorAll('.MathJax')).toHaveLength(2)
         }
       })
 
@@ -668,17 +714,19 @@ function complex(a,b)
       it('has a unique context for macro by Markdown rendering', () => {
         const instance = marp({ math: 'mathjax' })
         const renderedMath = (markdown: string, index = 0) => {
-          const $ = load(instance.render(markdown).html)
-          const container = $('mjx-container').eq(index)
+          const doc = createDocument(instance.render(markdown).html)
+          const container = doc.querySelectorAll('mjx-container')[index]
 
           // MathJax v4 retains the source TeX in data attributes. Ignore that
           // metadata when comparing the rendered structure of expanded macros.
-          container
-            .find('[data-latex], [data-latex-item]')
-            .removeAttr('data-latex')
-            .removeAttr('data-latex-item')
+          for (const element of Array.from(
+            container.querySelectorAll('[data-latex], [data-latex-item]'),
+          )) {
+            element.removeAttribute('data-latex')
+            element.removeAttribute('data-latex-item')
+          }
 
-          return container.html()
+          return container.innerHTML
         }
 
         const plain = renderedMath('$x^2$')
@@ -713,16 +761,20 @@ function complex(a,b)
           const instance = marp({ math: 'mathjax' })
 
           const inlineHTML = instance.render('# Fallback to text $x$!').html
-          const $inline = load(inlineHTML)
+          const inlineDoc = createDocument(inlineHTML)
 
           expect(warnSpy).toHaveBeenCalledTimes(1)
-          expect($inline('h1').text()).toBe('Fallback to text $x$!')
+          expect(inlineDoc.querySelector('h1')!.textContent).toBe(
+            'Fallback to text $x$!',
+          )
 
           const blockHTML = instance.render('$$\nx\n$$').html
-          const $block = load(blockHTML)
+          const blockDoc = createDocument(blockHTML)
 
           expect(warnSpy).toHaveBeenCalledTimes(2)
-          expect($block('p').text().trim()).toBe('$$x\n$$')
+          expect(blockDoc.querySelector('p')!.textContent.trim()).toBe(
+            '$$x\n$$',
+          )
         })
 
         it('prevents rendering raw HTML when fallbacking to plain text', () => {
@@ -732,31 +784,35 @@ function complex(a,b)
           const inlineHTML = instance.render(
             '$<img src=x onerror="alert(1)">$',
           ).html
-          const $inline = load(inlineHTML)
+          const inlineDoc = createDocument(inlineHTML)
 
           expect(warnSpy).toHaveBeenCalledTimes(1)
-          expect($inline('img')).toHaveLength(0)
-          expect($inline('p').text()).toContain('$')
-          expect($inline('p').text()).toContain(
+          expect(inlineDoc.querySelectorAll('img')).toHaveLength(0)
+          expect(inlineDoc.querySelector('p')!.textContent).toContain('$')
+          expect(inlineDoc.querySelector('p')!.textContent).toContain(
             '<img src=x onerror="alert(1)">',
           )
 
           const blockHTML = instance.render(
             '$$<img src=x onerror="alert(1)">$$',
           ).html
-          const $block = load(blockHTML)
+          const blockDoc = createDocument(blockHTML)
 
           expect(warnSpy).toHaveBeenCalledTimes(2)
-          expect($block('img')).toHaveLength(0)
-          expect($block('p').text()).toContain('$$')
-          expect($block('p').text()).toContain('<img src=x onerror="alert(1)">')
+          expect(blockDoc.querySelectorAll('img')).toHaveLength(0)
+          expect(blockDoc.querySelector('p')!.textContent).toContain('$$')
+          expect(blockDoc.querySelector('p')!.textContent).toContain(
+            '<img src=x onerror="alert(1)">',
+          )
         })
       })
 
       describe('TeX extensions', () => {
         const renderTeXExtension = (tex: string) => {
-          const $ = load(marp({ math: 'mathjax' }).render(`$${tex}$`).html)
-          return $('mjx-container').html()
+          const doc = createDocument(
+            marp({ math: 'mathjax' }).render(`$${tex}$`).html,
+          )
+          return doc.querySelector('mjx-container')!.innerHTML
         }
 
         it('renders cancel TeX extension package', () => {
@@ -790,10 +846,10 @@ function complex(a,b)
           const { html, css } = instance.render(
             `<!-- math: mathjax -->\n\n${inline}\n\n${block}`,
           )
-          const $ = load(html)
+          const doc = createDocument(html)
 
-          expect($('.MathJax')).toHaveLength(2)
-          expect($('.katex')).not.toHaveLength(2)
+          expect(doc.querySelectorAll('.MathJax')).toHaveLength(2)
+          expect(doc.querySelectorAll('.katex')).not.toHaveLength(2)
 
           expect(css).toContain('mjx-container')
           expect(css).not.toContain('.katex')
@@ -804,10 +860,10 @@ function complex(a,b)
           const { html, css } = instance.render(
             `<!-- math: katex -->\n\n${inline}\n\n${block}`,
           )
-          const $ = load(html)
+          const doc = createDocument(html)
 
-          expect($('.MathJax')).not.toHaveLength(2)
-          expect($('.katex')).toHaveLength(2)
+          expect(doc.querySelectorAll('.MathJax')).not.toHaveLength(2)
+          expect(doc.querySelectorAll('.katex')).toHaveLength(2)
 
           expect(css).not.toContain('mjx-container')
           expect(css).toContain('.katex')
@@ -820,10 +876,10 @@ function complex(a,b)
             const katexRendered = katex.render(
               `<!-- math: ${keyword} -->\n\n${inline}`,
             )
-            const $katex = load(katexRendered.html)
+            const katexDoc = createDocument(katexRendered.html)
 
-            expect($katex('.MathJax')).not.toHaveLength(1)
-            expect($katex('.katex')).toHaveLength(1)
+            expect(katexDoc.querySelectorAll('.MathJax')).not.toHaveLength(1)
+            expect(katexDoc.querySelectorAll('.katex')).toHaveLength(1)
 
             expect(katexRendered.css).not.toContain('mjx-container')
             expect(katexRendered.css).toContain('.katex')
@@ -875,9 +931,9 @@ function complex(a,b)
           marp({ math: { lib: 'katex' } }),
         ]) {
           const { html } = instance.render(`${inline}\n\n${block}`)
-          const $ = load(html)
+          const doc = createDocument(html)
 
-          expect($('.katex')).toHaveLength(2)
+          expect(doc.querySelectorAll('.katex')).toHaveLength(2)
         }
       })
 
@@ -896,21 +952,21 @@ function complex(a,b)
       it('has a unique context for macro by Markdown rendering', () => {
         const instance = marp({ math: 'katex' })
 
-        const plain = load(instance.render('$x^2$').html)('.katex-html').html()
+        const plain = createDocument(
+          instance.render('$x^2$').html,
+        ).querySelector('.katex-html')!.innerHTML
 
         // KaTeX can modify macros through \gdef
-        const globallyDefined = load(
+        const globallyDefined = createDocument(
           instance.render('$\\gdef\\foo{x^2}$ $\\foo$').html,
-        )('.katex-html')
-          .eq(1)
-          .html()
+        ).querySelectorAll('.katex-html')[1].innerHTML
 
         expect(globallyDefined).toBe(plain)
 
         // Defined command through \gdef in another rendering cannot use
-        const notDefined = load(instance.render('$\\foo$').html)(
-          '.katex-html',
-        ).html()
+        const notDefined = createDocument(
+          instance.render('$\\foo$').html,
+        ).querySelector('.katex-html')!.innerHTML
 
         expect(notDefined).not.toBe(plain)
       })
@@ -931,15 +987,17 @@ function complex(a,b)
             },
           })
           const { html } = instance.render(`# $\\RR$\n\n## $\\mathbb{R}$`)
-          const $ = load(html)
+          const doc = createDocument(html)
 
-          const h1 = $('h1')
-          h1.find('annotation').remove()
+          for (const annotation of Array.from(
+            doc.querySelectorAll('annotation'),
+          )) {
+            annotation.remove()
+          }
 
-          const h2 = $('h2')
-          h2.find('annotation').remove()
-
-          expect(h1.html()).toBe(h2.html())
+          const h1 = doc.querySelector('h1')!
+          const h2 = doc.querySelector('h2')!
+          expect(h1.innerHTML).toBe(h2.innerHTML)
         })
 
         describe('when throwOnError is true', () => {
@@ -953,14 +1011,16 @@ function complex(a,b)
               .mockImplementation(() => {})
 
             const inlineHTML = instance.render('# Fallback to text $}$!').html
-            const $inline = load(inlineHTML)
+            const inlineDoc = createDocument(inlineHTML)
 
             expect(warnSpy.mock.calls).toHaveLength(1)
-            expect($inline('h1').text()).toBe('Fallback to text $}$!')
+            expect(inlineDoc.querySelector('h1')!.textContent).toBe(
+              'Fallback to text $}$!',
+            )
 
             const blockHTML = instance.render('$$\n}\n$$').html
-            const $block = load(blockHTML)
-            const blockText = $block('p').text()
+            const blockDoc = createDocument(blockHTML)
+            const blockText = blockDoc.querySelector('p')!.textContent
 
             expect(warnSpy.mock.calls).toHaveLength(2)
             expect(blockText.trim()).toBe('$$}\n$$')
@@ -974,24 +1034,24 @@ function complex(a,b)
             const inlineHTML = instance.render(
               '$}<img src=x onerror="alert(1)">$',
             ).html
-            const $inline = load(inlineHTML)
+            const inlineDoc = createDocument(inlineHTML)
 
             expect(warnSpy.mock.calls).toHaveLength(1)
-            expect($inline('img')).toHaveLength(0)
-            expect($inline('p').text()).toContain('$')
-            expect($inline('p').text()).toContain(
+            expect(inlineDoc.querySelectorAll('img')).toHaveLength(0)
+            expect(inlineDoc.querySelector('p')!.textContent).toContain('$')
+            expect(inlineDoc.querySelector('p')!.textContent).toContain(
               '<img src=x onerror="alert(1)">',
             )
 
             const blockHTML = instance.render(
               '$$}<img src=x onerror="alert(1)">$$',
             ).html
-            const $block = load(blockHTML)
+            const blockDoc = createDocument(blockHTML)
 
             expect(warnSpy.mock.calls).toHaveLength(2)
-            expect($block('img')).toHaveLength(0)
-            expect($block('p').text()).toContain('$$')
-            expect($block('p').text()).toContain(
+            expect(blockDoc.querySelectorAll('img')).toHaveLength(0)
+            expect(blockDoc.querySelector('p')!.textContent).toContain('$$')
+            expect(blockDoc.querySelector('p')!.textContent).toContain(
               '<img src=x onerror="alert(1)">',
             )
           })
@@ -1032,16 +1092,16 @@ function complex(a,b)
 
       it('does not render KaTeX', () => {
         const inlineHTML = instance.render(`# ${inline}`).html
-        const $inline = load(inlineHTML)
+        const inlineDoc = createDocument(inlineHTML)
 
-        expect($inline('.katex')).toHaveLength(0)
-        expect($inline('h1').text()).toContain(inline)
+        expect(inlineDoc.querySelectorAll('.katex')).toHaveLength(0)
+        expect(inlineDoc.querySelector('h1')!.textContent).toContain(inline)
 
         const blockHTML = instance.render(block).html
-        const $block = load(blockHTML)
+        const blockDoc = createDocument(blockHTML)
 
-        expect($inline('.katex')).toHaveLength(0)
-        expect($block('section').text()).toContain(block)
+        expect(inlineDoc.querySelectorAll('.katex')).toHaveLength(0)
+        expect(blockDoc.querySelector('section')!.textContent).toContain(block)
       })
 
       it('does not inject KaTeX css', () => {
@@ -1068,9 +1128,9 @@ function complex(a,b)
             anotherInstance,
           )
 
-        const $ = load(rendered)
-        expect($('mjx-container')).toHaveLength(0)
-        expect($('p').text()).toMatchInlineSnapshot(`
+        const doc = createDocument(rendered)
+        expect(doc.querySelectorAll('mjx-container')).toHaveLength(0)
+        expect(doc.querySelector('p')!.textContent).toMatchInlineSnapshot(`
 "$$x^2
 $$"
 `)
@@ -1094,9 +1154,9 @@ $$"
             anotherInstance,
           )
 
-        const $ = load(rendered)
-        expect($('mjx-container')).toHaveLength(0)
-        expect($.text()).toMatchInlineSnapshot(`"$x^2$"`)
+        const doc = createDocument(rendered)
+        expect(doc.querySelectorAll('mjx-container')).toHaveLength(0)
+        expect(doc.body.textContent).toMatchInlineSnapshot(`"$x^2$"`)
       })
     })
   })
@@ -1110,20 +1170,20 @@ $$"
         marp({ inlineSVG: false }).render('\n---', { htmlAsArray: true })
           .html[1],
       ]) {
-        const $ = load(rendered)
-        const script = $('script')
-
-        expect(script).toHaveLength(1)
-        expect(script.html()).toBe(browserScript)
-        expect(script.attr('defer')).toBeUndefined()
-        expect(script.attr('nonce')).toBeUndefined()
+        const doc = createDocument(rendered)
+        const scriptElements = doc.querySelectorAll('script')
+        expect(scriptElements).toHaveLength(1)
+        const script = scriptElements[0]
+        expect(script.innerHTML).toBe(browserScript)
+        expect(script.getAttribute('defer')).toBeNull()
+        expect(script.getAttribute('nonce')).toBeNull()
       }
     })
 
     describe('when passed false', () => {
       it('does not inject <script> tag', () => {
-        const $ = load(marp({ script: false }).render('').html)
-        expect($('script')).toHaveLength(0)
+        const doc = createDocument(marp({ script: false }).render('').html)
+        expect(doc.querySelectorAll('script')).toHaveLength(0)
       })
     })
 
@@ -1131,15 +1191,15 @@ $$"
       describe('with source option', () => {
         it('injects <script> tag for jsDelivr CDN', () => {
           const instance = marp({ script: { source: 'cdn' } })
-          const $ = load(instance.render('').html)
-          const script = $('script')
-
-          expect(script).toHaveLength(1)
-          expect(script.html()).toBe('')
-          expect(script.attr('src')).toMatch(
+          const doc = createDocument(instance.render('').html)
+          const scriptElements = doc.querySelectorAll('script')
+          expect(scriptElements).toHaveLength(1)
+          const script = scriptElements[0]
+          expect(script.innerHTML).toBe('')
+          expect(script.getAttribute('src')).toMatch(
             /^https:\/\/cdn\.jsdelivr\.net\/npm\/@marp-team\/marp-core@.+\/lib\/browser-iife\.iife\.js$/,
           )
-          expect(script.attr('defer')).toBeDefined()
+          expect(script.hasAttribute('defer')).toBe(true)
         })
       })
 
@@ -1149,8 +1209,10 @@ $$"
             marp({ script: { nonce: 'test' } }).render('').html,
             marp({ script: { nonce: 'test', source: 'cdn' } }).render('').html,
           ]) {
-            const $ = load(rendered)
-            expect($('script').attr('nonce')).toBe('test')
+            const doc = createDocument(rendered)
+            expect(doc.querySelector('script')!.getAttribute('nonce')).toBe(
+              'test',
+            )
           }
         })
       })
@@ -1160,30 +1222,30 @@ $$"
   describe('slug option', () => {
     it('makes slugs for headings by default', () => {
       const { html } = marp().render('# a\n\n---\n\n## b\n\n---\n\n### a')
-      const $ = load(html)
+      const doc = createDocument(html)
 
-      expect($('h1').attr('id')).toBe('a')
-      expect($('h2').attr('id')).toBe('b')
-      expect($('h3').attr('id')).toBe('a-1')
+      expect(doc.querySelector('h1')!.getAttribute('id')).toBe('a')
+      expect(doc.querySelector('h2')!.getAttribute('id')).toBe('b')
+      expect(doc.querySelector('h3')!.getAttribute('id')).toBe('a-1')
     })
 
     describe('with undefined (default)', () => {
       it('makes slugs for headings', () => {
         const { html } = marp({ slug: undefined }).render('# a\n\n---\n\n## b')
-        const $ = load(html)
+        const doc = createDocument(html)
 
-        expect($('h1').attr('id')).toBe('a')
-        expect($('h2').attr('id')).toBe('b')
+        expect(doc.querySelector('h1')!.getAttribute('id')).toBe('a')
+        expect(doc.querySelector('h2')!.getAttribute('id')).toBe('b')
       })
     })
 
     describe('with false', () => {
       it('does not make slugs for headings', () => {
         const { html } = marp({ slug: false }).render('# a\n\n---\n\n## b')
-        const $ = load(html)
+        const doc = createDocument(html)
 
-        expect($('h1').attr('id')).toBeUndefined()
-        expect($('h2').attr('id')).toBeUndefined()
+        expect(doc.querySelector('h1')!.getAttribute('id')).toBeNull()
+        expect(doc.querySelector('h2')!.getAttribute('id')).toBeNull()
       })
     })
 
@@ -1191,9 +1253,9 @@ $$"
       it('makes slugs for headings by custom slugifier', () => {
         const slugifier = (s: string) => `custom:${s}`
         const { html } = marp({ slug: slugifier }).render('# abc')
-        const $ = load(html)
+        const doc = createDocument(html)
 
-        expect($('h1').attr('id')).toBe('custom:abc')
+        expect(doc.querySelector('h1')!.getAttribute('id')).toBe('custom:abc')
       })
     })
 
@@ -1211,38 +1273,38 @@ $$"
         const { html } = marp({ slug: { postSlugify } }).render(
           '# abc\n\n---\n\n## abc\n\n---\n\n### abc',
         )
-        const $ = load(html)
+        const doc = createDocument(html)
 
-        expect($('h1').attr('id')).toBe('abc')
-        expect($('h2').attr('id')).toBe('-abc')
-        expect($('h3').attr('id')).toBe('--abc')
+        expect(doc.querySelector('h1')!.getAttribute('id')).toBe('abc')
+        expect(doc.querySelector('h2')!.getAttribute('id')).toBe('-abc')
+        expect(doc.querySelector('h3')!.getAttribute('id')).toBe('--abc')
       })
     })
 
     describe('with duplicated slug with slide anchor', () => {
       it('adds index to duplicated slug', () => {
         const { html } = marp().render('# 1')
-        const $ = load(html)
+        const doc = createDocument(html)
 
-        expect($('h1').attr('id')).toBe('1-1')
+        expect(doc.querySelector('h1')!.getAttribute('id')).toBe('1-1')
       })
 
       it('recongizes custom anchor generation', () => {
         const { html } = marp({ anchor: (i) => `slide-${i + 1}` }).render(
           '# Slide 1',
         )
-        const $ = load(html)
+        const doc = createDocument(html)
 
-        expect($('h1').attr('id')).toBe('slide-1-1')
+        expect(doc.querySelector('h1')!.getAttribute('id')).toBe('slide-1-1')
       })
     })
 
     describe('with <!--fit--> annotation', () => {
       it('ignores the annotation comment in the slug', () => {
         const { html } = marp().render('# <!--fit--> a')
-        const $ = load(html)
+        const doc = createDocument(html)
 
-        expect($('h1').attr('id')).toBe('a')
+        expect(doc.querySelector('h1')!.getAttribute('id')).toBe('a')
       })
     })
 
@@ -1262,8 +1324,8 @@ $$"
           })
           .render('# abc')
 
-        const $ = load(html)
-        expect($('h1').attr('id')).toBe('abc')
+        const doc = createDocument(html)
+        expect(doc.querySelector('h1')!.getAttribute('id')).toBe('abc')
       })
     })
   })
@@ -1279,23 +1341,25 @@ $$"
       ]) {
         it('adds attributes for heading custom element', () => {
           const { html, comments } = marp().render(markdown)
-          const h1 = loadCheerio(html)('h1')
-
-          expect(h1).toHaveLength(1)
-          expect(h1.attr('is')).toBe('marp-h1')
-          expect(h1.is('[data-auto-scaling]')).toBe(true)
-          expect(h1.text()).toContain('fitting')
+          const h1Elements = createDocument(html).querySelectorAll('h1')
+          expect(h1Elements).toHaveLength(1)
+          const h1 = h1Elements[0]
+          expect(h1.getAttribute('is')).toBe('marp-h1')
+          expect(h1.matches('[data-auto-scaling]')).toBe(true)
+          expect(h1.textContent).toContain('fitting')
 
           expect(comments[0]).toHaveLength(0)
         })
 
         it('does not add attributes for heading custom element if disabled inlineSVG mode', () => {
-          const $ = loadCheerio(
+          const doc = createDocument(
             marp({ inlineSVG: false }).render(markdown).html,
           )
 
-          expect($('h1').attr('is')).not.toBe('marp-h1')
-          expect($('h1').text()).toContain('fitting')
+          expect(doc.querySelector('h1')!.getAttribute('is')).not.toBe(
+            'marp-h1',
+          )
+          expect(doc.querySelector('h1')!.textContent).toContain('fitting')
         })
       }
     })
@@ -1304,36 +1368,38 @@ $$"
       const markdown = '\tCODE BLOCK'
 
       it('adds attributes for pre custom element', () => {
-        const $ = loadCheerio(marp().render(markdown).html)
-        const pre = $('pre')
-
-        expect(pre).toHaveLength(1)
-        expect(pre.attr('is')).toBe('marp-pre')
-        expect(pre.is('[data-auto-scaling="downscale-only"]')).toBe(true)
-        expect(pre.text()).toContain('CODE BLOCK')
+        const doc = createDocument(marp().render(markdown).html)
+        const preElements = doc.querySelectorAll('pre')
+        expect(preElements).toHaveLength(1)
+        const pre = preElements[0]
+        expect(pre.getAttribute('is')).toBe('marp-pre')
+        expect(pre.matches('[data-auto-scaling="downscale-only"]')).toBe(true)
+        expect(pre.textContent).toContain('CODE BLOCK')
       })
 
       it('does not add attributes for pre custom element if disabled inlineSVG mode', () => {
-        const $ = loadCheerio(marp({ inlineSVG: false }).render(markdown).html)
-        const pre = $('pre')
+        const doc = createDocument(
+          marp({ inlineSVG: false }).render(markdown).html,
+        )
+        const pre = doc.querySelector('pre')!
 
-        expect(pre.attr('is')).not.toBe('marp-pre')
-        expect(pre.is('[data-auto-scaling]')).toBe(false)
-        expect(pre.text()).toContain('CODE BLOCK')
+        expect(pre.getAttribute('is')).not.toBe('marp-pre')
+        expect(pre.matches('[data-auto-scaling]')).toBe(false)
+        expect(pre.textContent).toContain('CODE BLOCK')
       })
 
       it('does not add attributes for pre custom element if not enabled auto scaling by theme metadata', () => {
         const instance = marp()
         instance.themeSet.add('/* @theme test */')
 
-        const $ = loadCheerio(
+        const doc = createDocument(
           instance.render(`<!-- theme: test -->\n\n${markdown}`).html,
         )
-        const pre = $('pre')
+        const pre = doc.querySelector('pre')!
 
-        expect(pre.attr('is')).not.toBe('marp-pre')
-        expect(pre.is('[data-auto-scaling]')).toBe(false)
-        expect(pre.text()).toContain('CODE BLOCK')
+        expect(pre.getAttribute('is')).not.toBe('marp-pre')
+        expect(pre.matches('[data-auto-scaling]')).toBe(false)
+        expect(pre.textContent).toContain('CODE BLOCK')
       })
     })
 
@@ -1341,36 +1407,38 @@ $$"
       const markdown = '```typescript\nconst a = 1\n```'
 
       it('adds attributes for pre custom element', () => {
-        const $ = loadCheerio(marp().render(markdown).html)
-        const pre = $('pre')
-
-        expect(pre).toHaveLength(1)
-        expect(pre.attr('is')).toBe('marp-pre')
-        expect(pre.is('[data-auto-scaling="downscale-only"]')).toBe(true)
-        expect(pre.text()).toContain('const a = 1')
+        const doc = createDocument(marp().render(markdown).html)
+        const preElements = doc.querySelectorAll('pre')
+        expect(preElements).toHaveLength(1)
+        const pre = preElements[0]
+        expect(pre.getAttribute('is')).toBe('marp-pre')
+        expect(pre.matches('[data-auto-scaling="downscale-only"]')).toBe(true)
+        expect(pre.textContent).toContain('const a = 1')
       })
 
       it('does not add attributes for pre custom element if disabled inlineSVG mode', () => {
-        const $ = loadCheerio(marp({ inlineSVG: false }).render(markdown).html)
-        const pre = $('pre')
+        const doc = createDocument(
+          marp({ inlineSVG: false }).render(markdown).html,
+        )
+        const pre = doc.querySelector('pre')!
 
-        expect(pre.attr('is')).not.toBe('marp-pre')
-        expect(pre.is('[data-auto-scaling]')).toBe(false)
-        expect(pre.text()).toContain('const a = 1')
+        expect(pre.getAttribute('is')).not.toBe('marp-pre')
+        expect(pre.matches('[data-auto-scaling]')).toBe(false)
+        expect(pre.textContent).toContain('const a = 1')
       })
 
       it('does not add attributes for pre custom element if not enabled auto scaling by theme metadata', () => {
         const instance = marp()
         instance.themeSet.add('/* @theme test */')
 
-        const $ = loadCheerio(
+        const doc = createDocument(
           instance.render(`<!-- theme: test -->\n\n${markdown}`).html,
         )
-        const pre = $('pre')
+        const pre = doc.querySelector('pre')!
 
-        expect(pre.attr('is')).not.toBe('marp-pre')
-        expect(pre.is('[data-auto-scaling]')).toBe(false)
-        expect(pre.text()).toContain('const a = 1')
+        expect(pre.getAttribute('is')).not.toBe('marp-pre')
+        expect(pre.matches('[data-auto-scaling]')).toBe(false)
+        expect(pre.textContent).toContain('const a = 1')
       })
     })
 
@@ -1378,42 +1446,46 @@ $$"
       const markdown = '$$ y=ax^2 $$'
 
       it('adds attributes for span custom element', () => {
-        const $ = loadCheerio(marp({ math: 'katex' }).render(markdown).html)
-        const katex = $('span.katex-display')
-
-        expect(katex).toHaveLength(1)
-        expect(katex.attr('is')).toBe('marp-span')
-        expect(katex.is('[data-auto-scaling="downscale-only"]')).toBe(true)
+        const doc = createDocument(
+          marp({ math: 'katex' }).render(markdown).html,
+        )
+        const katexElements = doc.querySelectorAll('span.katex-display')
+        expect(katexElements).toHaveLength(1)
+        const katex = katexElements[0]
+        expect(katex.getAttribute('is')).toBe('marp-span')
+        expect(katex.matches('[data-auto-scaling="downscale-only"]')).toBe(true)
       })
 
       it('does not add attributes for span custom element if disabled inlineSVG mode', () => {
-        const $ = loadCheerio(
+        const doc = createDocument(
           marp({ math: 'katex', inlineSVG: false }).render(markdown).html,
         )
-        const katex = $('span.katex-display')
+        const katex = doc.querySelector('span.katex-display')!
 
-        expect(katex.attr('is')).not.toBe('marp-span')
-        expect(katex.is('[data-auto-scaling]')).toBe(false)
+        expect(katex.getAttribute('is')).not.toBe('marp-span')
+        expect(katex.matches('[data-auto-scaling]')).toBe(false)
       })
 
       it('does not add attributes for span custom element if not enabled auto scaling by theme metadata', () => {
         const instance = marp({ math: 'katex' })
         instance.themeSet.add('/* @theme test */')
 
-        const $ = loadCheerio(
+        const doc = createDocument(
           instance.render(`<!-- theme: test -->\n\n${markdown}`).html,
         )
-        const katex = $('span.katex-display')
+        const katex = doc.querySelector('span.katex-display')!
 
-        expect(katex.attr('is')).not.toBe('marp-span')
-        expect(katex.is('[data-auto-scaling]')).toBe(false)
+        expect(katex.getAttribute('is')).not.toBe('marp-span')
+        expect(katex.matches('[data-auto-scaling]')).toBe(false)
       })
 
       describe('with MathJax', () => {
         it('does not use custom element because it has already supported auto-scaling', () => {
-          const $ = loadCheerio(marp({ math: 'mathjax' }).render(markdown).html)
-          expect($('[is="marp-span"]')).toHaveLength(0)
-          expect($('[data-auto-scaling]')).toHaveLength(0)
+          const doc = createDocument(
+            marp({ math: 'mathjax' }).render(markdown).html,
+          )
+          expect(doc.querySelectorAll('[is="marp-span"]')).toHaveLength(0)
+          expect(doc.querySelectorAll('[data-auto-scaling]')).toHaveLength(0)
         })
       })
     })
@@ -1536,22 +1608,23 @@ $$"
       expect(marp().customDirectives.global.size).toBeTruthy())
 
     describe('with size directive as 4:3', () => {
-      const size = expect.objectContaining({ width: '960', height: '720' })
+      const checkSize = (html: string) => {
+        expect(html).toContain('<foreignObject ')
+        const element = createDocument(html).querySelector('foreignObject')!
+        expect(element.getAttribute('width')).toBe('960')
+        expect(element.getAttribute('height')).toBe('720')
+      }
 
       it('renders inline SVG with 960x720 size', () => {
         const instance = marp()
         const md = (t: string) => `<!-- theme: ${t} -->\n<!-- size: 4:3 -->`
 
         const { html } = instance.render('<!-- size: 4:3 -->')
-        expect(
-          loadCheerio(html, { xmlMode: true })('foreignObject').attr(),
-        ).toStrictEqual(size)
+        checkSize(html)
 
         for (const theme of instance.themeSet.themes()) {
           const { html: themeHtml } = instance.render(md(theme.name))
-          const $ = loadCheerio(themeHtml, { xmlMode: true })
-
-          expect($('foreignObject').attr()).toStrictEqual(size)
+          checkSize(themeHtml)
         }
       })
     })
@@ -1568,45 +1641,59 @@ $$"
 
   describe('#highlighter', () => {
     describe('when fence is rendered without lang', () => {
-      const $ = load(marp().markdown.render('```\n# test\n```'))
+      const doc = createDocument(marp().markdown.render('```\n# test\n```'))
 
       it('does not highlight code', () => {
-        expect($('pre.shiki')).toHaveLength(0)
+        expect(doc.querySelectorAll('pre.shiki')).toHaveLength(0)
       })
     })
 
     describe('when fence is rendered with specified lang', () => {
-      const $ = load(marp().markdown.render('```markdown\n# test\n```'))
+      const doc = createDocument(
+        marp().markdown.render('```markdown\n# test\n```'),
+      )
 
       it('highlights code with specified lang', () => {
-        expect($('pre.shiki')).toHaveLength(1)
-        expect($('pre.shiki code.language-markdown')).toHaveLength(1)
-        expect($('pre.shiki [style*="font-weight:bold"]')).toHaveLength(1)
+        expect(doc.querySelectorAll('pre.shiki')).toHaveLength(1)
+        expect(
+          doc.querySelectorAll('pre.shiki code.language-markdown'),
+        ).toHaveLength(1)
+        expect(
+          doc.querySelectorAll('pre.shiki [style*="font-weight:bold"]'),
+        ).toHaveLength(1)
       })
     })
 
     describe(`when fence is rendered with unexpected lang`, () => {
-      const $ = load(marp().markdown.render(`\`\`\`unexpected\n# test\n\`\`\``))
+      const doc = createDocument(
+        marp().markdown.render(`\`\`\`unexpected\n# test\n\`\`\``),
+      )
 
       it('disables highlight', () => {
-        expect($('pre.shiki')).toHaveLength(0)
+        expect(doc.querySelectorAll('pre.shiki')).toHaveLength(0)
       })
     })
 
     describe(`when fence is rendered with text lang`, () => {
-      const $ = load(marp().markdown.render(`\`\`\`text\n# test\n\`\`\``))
+      const doc = createDocument(
+        marp().markdown.render(`\`\`\`text\n# test\n\`\`\``),
+      )
 
       it('enables highlight', () => {
-        expect($('pre.shiki')).toHaveLength(1)
+        expect(doc.querySelectorAll('pre.shiki')).toHaveLength(1)
       })
     })
 
     describe(`when fence is rendered with text lang with attributes`, () => {
-      const $ = load(marp().markdown.render(`\`\`\`text {1}\n# test\n\`\`\``))
+      const doc = createDocument(
+        marp().markdown.render(`\`\`\`text {1}\n# test\n\`\`\``),
+      )
 
       it('enables highlight with a highlighted line', () => {
-        expect($('pre.shiki')).toHaveLength(1)
-        expect($('pre.shiki .line.highlighted')).toHaveLength(1)
+        expect(doc.querySelectorAll('pre.shiki')).toHaveLength(1)
+        expect(
+          doc.querySelectorAll('pre.shiki .line.highlighted'),
+        ).toHaveLength(1)
       })
     })
 
@@ -1627,7 +1714,7 @@ $$"
 
         it('renders Mermaid diagram', () => {
           const render = jest.spyOn(mermaid, 'beautifulMermaid')
-          const $ = load(
+          const doc = createDocument(
             marp().markdown.render(`\`\`\`mermaid\n${diagram}\`\`\``),
           )
 
@@ -1635,13 +1722,13 @@ $$"
             diagram,
             expect.objectContaining({ interactive: false }),
           )
-          expect($('svg[data-marp-mermaid]')).toHaveLength(1)
-          expect($('pre, code')).toHaveLength(0)
+          expect(doc.querySelectorAll('svg[data-marp-mermaid]')).toHaveLength(1)
+          expect(doc.querySelectorAll('pre, code')).toHaveLength(0)
         })
 
         it('enables interactive rendering through fence attributes', () => {
           const render = jest.spyOn(mermaid, 'beautifulMermaid')
-          const $ = load(
+          const doc = createDocument(
             marp().markdown.render(
               `\`\`\`mermaid interactive\n${diagram}\`\`\``,
             ),
@@ -1651,8 +1738,8 @@ $$"
             diagram,
             expect.objectContaining({ interactive: true }),
           )
-          expect($('svg[data-marp-mermaid]')).toHaveLength(1)
-          expect($('pre, code')).toHaveLength(0)
+          expect(doc.querySelectorAll('svg[data-marp-mermaid]')).toHaveLength(1)
+          expect(doc.querySelectorAll('pre, code')).toHaveLength(0)
         })
 
         it('falls back to regular syntax highlighting when Mermaid rendering fails', () => {
@@ -1663,26 +1750,30 @@ $$"
           })
 
           const warn = jest.spyOn(console, 'warn').mockImplementation()
-          const $ = load(
+          const doc = createDocument(
             marp().markdown.render(`\`\`\`mermaid\n${diagram}\`\`\``),
           )
 
           expect(warn).toHaveBeenCalledWith(err)
-          expect($('pre.shiki code.language-mermaid')).toHaveLength(1)
-          expect($('code').text()).toBe(diagram.trimEnd())
+          expect(
+            doc.querySelectorAll('pre.shiki code.language-mermaid'),
+          ).toHaveLength(1)
+          expect(doc.querySelector('code')!.textContent).toBe(diagram.trimEnd())
         })
       })
 
       describe('when fence is rendered with mermaid-raw lang', () => {
         it('highlights Mermaid syntax without rendering a diagram', () => {
           const render = jest.spyOn(mermaid, 'beautifulMermaid')
-          const $ = load(
+          const doc = createDocument(
             marp().markdown.render(`\`\`\`mermaid-raw\n${diagram}\n\`\`\``),
           )
 
           expect(render).not.toHaveBeenCalled()
-          expect($('pre.shiki code.language-mermaid')).toHaveLength(1)
-          expect($('code').text()).toBe(diagram)
+          expect(
+            doc.querySelectorAll('pre.shiki code.language-mermaid'),
+          ).toHaveLength(1)
+          expect(doc.querySelector('code')!.textContent).toBe(diagram)
         })
       })
     })
@@ -1708,11 +1799,11 @@ $$"
       it('highlights with custom highlighter', () => {
         expect.assertions(4)
 
-        const $ = load(
+        const doc = createDocument(
           instance.markdown.render('```markdown {attrs}\ntest\n```'),
         )
 
-        expect($('code .customized')).toHaveLength(1)
+        expect(doc.querySelectorAll('code .customized')).toHaveLength(1)
       })
     })
   })
@@ -1727,10 +1818,12 @@ $$"
         },
       })
 
-      const $ = load(instance.markdown.render('```md\ntest\n```'))
+      const doc = createDocument(instance.markdown.render('```md\ntest\n```'))
 
-      expect($('pre.shiki code.language-md')).toHaveLength(1)
-      expect($('pre.shiki code.language-md.transformed')).toHaveLength(1)
+      expect(doc.querySelectorAll('pre.shiki code.language-md')).toHaveLength(1)
+      expect(
+        doc.querySelectorAll('pre.shiki code.language-md.transformed'),
+      ).toHaveLength(1)
     })
   })
 })

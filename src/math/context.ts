@@ -1,4 +1,4 @@
-import type { RenderRule } from 'markdown-it/lib/renderer.mjs'
+import type { RendererRule } from 'markdown-it'
 import type { Marp } from '../marp'
 import type { MathOptionsInterface, MathLibrary } from './options'
 
@@ -7,10 +7,10 @@ export interface MathLibraryObject<Context> {
   css: (marp: Marp) => string | null
 
   /** markdown-it math block renderer rule generator */
-  blockRenderer: (marp: Marp) => RenderRule
+  blockRenderer: (marp: Marp) => RendererRule
 
   /** markdown-it math inline renderer rule generator */
-  inlineRenderer: (marp: Marp) => RenderRule
+  inlineRenderer: (marp: Marp) => RendererRule
 
   /** Library specific context */
   context: Context

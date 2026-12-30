@@ -1,5 +1,5 @@
 import { Marpit, Options, Theme } from '@marp-team/marpit'
-import { load } from 'cheerio'
+import { createDocument } from 'domino'
 import postcss, { AtRule, Rule } from 'postcss'
 import { markdown as sizePlugin } from '../../src/size/size'
 
@@ -91,10 +91,10 @@ describe('Size plugin', () => {
 
     it('exposes selected size into <section> element as data-size attribute', () => {
       const { html } = instance.render('<!--\ntheme: a\nsize: test\n-->\n\n---')
-      const $ = load(html)
-      const attrs = $('section')
-        .map((_, e) => $(e).data('size'))
-        .get()
+      const doc = createDocument(html)
+      const attrs = Array.from(doc.querySelectorAll('section'), (section) =>
+        section.getAttribute('data-size'),
+      )
 
       expect(attrs).toStrictEqual(['test', 'test'])
 
@@ -102,10 +102,11 @@ describe('Size plugin', () => {
       const { html: htmlAdv } = inlineSVGinstance.render(
         '<!--\ntheme: a\nsize: test\n-->\n\n![bg](dummy)',
       )
-      const $adv = load(htmlAdv)
-      const attrsAdv = $adv('section')
-        .map((_, e) => $adv(e).data('size'))
-        .get()
+      const advDoc = createDocument(htmlAdv)
+      const attrsAdv = Array.from(
+        advDoc.querySelectorAll('section'),
+        (section) => section.getAttribute('data-size'),
+      )
 
       expect(attrsAdv).toStrictEqual(['test', 'test', 'test'])
     })
@@ -117,9 +118,9 @@ describe('Size plugin', () => {
 
     it('does not expose undefined size as data-size attribute', () => {
       const { html } = instance.render('<!--\ntheme: a\nsize: dummy\n-->')
-      const $ = load(html)
+      const doc = createDocument(html)
 
-      expect($('section').data('size')).toBeUndefined()
+      expect(doc.querySelector('section')!.getAttribute('data-size')).toBeNull()
     })
 
     it('ignores invalid size directive', () => {
