@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Upgrade Marpit to [v3.2.4](https://github.com/marp-team/marpit/releases/v3.2.4) ([#443](https://github.com/marp-team/marp-core/pull/443))
 - Upgrade Node.js and dependent packages ([#443](https://github.com/marp-team/marp-core/pull/443))
 
 ## v5.0.2 - 2026-09-04
@@ -76,6 +77,17 @@
 ### Removed
 
 - Removed `highlightjs` getter from `Marp` class ([#413](https://github.com/marp-team/marp-core/pull/413))
+
+## v4.4.1 - 2026-12-30
+
+### Changed
+
+- Upgrade Marpit to [v3.2.4](https://github.com/marp-team/marpit/releases/v3.2.4) ([#444](https://github.com/marp-team/marp-core/pull/444))
+- Upgrade Node.js and dependent packages ([#444](https://github.com/marp-team/marp-core/pull/444))
+
+### Fixed
+
+- Incompatibility of the bundled `markdown-it-emoji` with the latest `markdown-it` v15 ([#444](https://github.com/marp-team/marp-core/pull/444))
 
 ## v4.4.0 - 2026-07-17
 
