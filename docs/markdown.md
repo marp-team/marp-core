@@ -161,7 +161,7 @@ const { html, css } = marp.render('# Hello, Marp!')
 
 > **Requirements: `@marp-team/marp-core/plugins/mermaid` plugin** and `pele` dependency (`npm install --save pele`)
 
-Use a `mermaid` code fence to render [mermaid](https://mermaid.ai/open-source/) diagrams.
+Use a `mermaid` code fence to draw a [Mermaid](https://mermaid.ai/open-source/) diagram in a slide. Marp Core uses [Pele](https://pele.run/) to render diagrams as SVG.
 
 ````markdown
 ```mermaid
@@ -173,157 +173,87 @@ graph LR
 ```
 ````
 
-<p align="center"><img src="./assets/mermaid/flowchart.webp" alt="A Mermaid flowchart rendered by Marp Core" width="480" /></p>
+<p align="center"><img src="./assets/mermaid/flowchart.webp" alt="An example of flowchart diagram" width="560" /></p>
 
-Marp Core uses [Pele](https://pele.run/) for deterministic SVG output. It supports the following diagram types:
+### Examples
 
-<details>
-<summary><b>Flowchart</b></summary>
-
-````markdown
-```mermaid
-graph LR
-  M[Marpit framework] --> C{Marp Core}
-  C --> CLI[Marp CLI]
-  C --> VS[Marp for VS Code]
-  C --> O[[Your own app]]
-```
-````
-
-<p align="center"><img src="./assets/mermaid/flowchart.webp" alt="A Mermaid flowchart rendered by Marp Core" width="480" /></p>
-</details>
-
-<details>
-<summary><b>Sequence Diagram</b></summary>
+<table>
+  <thead>
+    <tr>
+      <th align="center">Mindmap</th>
+      <th align="center">Gantt chart</th>
+      <th align="center">Pie chart</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center"><img src="./assets/mermaid/mindmap.webp" alt="An example of mindmap diagram" width="280" /></td>
+      <td align="center"><img src="./assets/mermaid/gantt.webp" alt="An example of gantt chart diagram" width="320" /></td>
+      <td align="center"><img src="./assets/mermaid/pie.webp" alt="An example of pie chart diagram" width="280" /></td>
+    </tr>
+    <tr>
+<td valign="top">
 
 ````markdown
 ```mermaid
-sequenceDiagram
-  actor U as User
-  participant M as Marp
-  participant P as Markdown parser
-  U->>+M: Request render
-  M->>P: Parse Markdown
-  P-->>M: Parsed result
-  M-->>-U: Output
+mindmap
+  root((Marp))
+    Write
+      Markdown
+      Speaker notes
+    Style
+      Themes
+      Custom CSS
+    Export
+      HTML
+      PDF
+      PowerPoint
 ```
 ````
 
-<p align="center"><img src="./assets/mermaid/sequence.webp" alt="A Mermaid sequence diagram rendered by Marp Core" width="480" /></p>
-</details>
-
-<details>
-<summary><b>State Diagram</b></summary>
+</td>
+<td valign="top">
 
 ````markdown
 ```mermaid
-stateDiagram
-  direction LR
-  [*]-->Draft
-  Draft-->FeedbackLoop
-  state FeedbackLoop {
-    Edit-->Preview
-    Preview-->Edit
-  }
-  FeedbackLoop-->Export
-  Export-->[*]: Present
+gantt
+  dateFormat YYYY-MM-DD
+  axisFormat %b %d
+  section Slides
+  Outline        :done, outline, 2026-06-01, 2d
+  Write Markdown :draft, after outline, 4d
+  Apply theme    :active, theme, after draft, 3d
+  section Delivery
+  Rehearse       :crit, practice, after theme, 3d
+  Export PDF     :after practice, 2d
 ```
 ````
 
-<p align="center"><img src="./assets/mermaid/state.webp" alt="A Mermaid state diagram rendered by Marp Core" width="640" /></p>
-</details>
-
-<details>
-<summary><b>Class Diagram</b></summary>
+</td>
+<td valign="top">
 
 ````markdown
 ```mermaid
-classDiagram
-  class Marp {
-    +constructor(options: MarpOptions)
-  }
-  class Marpit {
-    +constructor(options: Marpit.Options)
-    +render(markdown: string, env?: object) RenderResult
-  }
-  Marp <|-- Marpit
+pie showData
+  "Writing" : 7
+  "Styling" : 5
+  "Export" : 4
+  "Q&A" : 4
 ```
 ````
 
-<p align="center"><img src="./assets/mermaid/class.webp" alt="A Mermaid class diagram rendered by Marp Core" width="480" /></p>
-</details>
+</td>
+    </tr>
+  </tbody>
+</table>
 
-<details>
-<summary><b>Entity Relationship Diagram (ERD)</b></summary>
-
-````markdown
-```mermaid
-erDiagram
-  User ||--o{ MarpDocument : owns
-  User ||--o{ Theme : owns
-  User ||--o{ Asset : owns
-  MarpDocument o{--o| Theme : uses
-  MarpDocument o{..o{ Asset : uses
-  User {
-    int id
-    string name
-  }
-  MarpDocument {
-    int id
-    string markdown
-  }
-  Theme {
-    int id
-    string css
-  }
-  Asset {
-    int id
-    string url
-  }
-```
-````
-
-<p align="center"><img src="./assets/mermaid/erd.webp" alt="A Mermaid entity relationship diagram rendered by Marp Core" width="640" /></p>
-</details>
-
-<details>
-<summary><b>XY Chart:</b> Bar chart</summary>
-
-````markdown
-```mermaid
-xychart
-  title "npm Downloads (2025-08 to 2026-07)"
-  x-axis [Aug, Sep, Oct, Nov, Dec, Jan, Feb, Mar, Apr, May, Jun, Jul]
-  y-axis "Downloads" 0 --> 500000
-  bar [30958, 40546, 46111, 52399, 59409, 67686, 120845, 270062, 390907, 477828, 298524, 298974]
-```
-````
-
-<p align="center"><img src="./assets/mermaid/bar-chart.webp" alt="A Mermaid bar chart rendered by Marp Core" width="480" /></p>
-</details>
-
-<details>
-<summary><b>XY Chart:</b> Line chart</summary>
-
-````markdown
-```mermaid
-xychart
-  title "npm Downloads (2025-08 to 2026-07)"
-  x-axis [Aug, Sep, Oct, Nov, Dec, Jan, Feb, Mar, Apr, May, Jun, Jul]
-  y-axis "Downloads" 0 --> 500000
-  line [30958, 40546, 46111, 52399, 59409, 67686, 120845, 270062, 390907, 477828, 298524, 298974]
-```
-````
-
-<p align="center"><img src="./assets/mermaid/line-chart.webp" alt="A Mermaid line chart rendered by Marp Core" width="480" /></p>
-</details>
+See [Pele's examples](https://pele.run/examples) for the full list of supported diagram types.
 
 > [!NOTE]
 >
-> - Some diagram types in the latest [Mermaid](https://mermaid.ai/open-source/) may not be supported by `pele` renderer. You can see the full list of supported diagrams in https://pele.run/examples.
-> - To display source code instead of rendering a diagram, use `mermaid-raw` or `mmd` as the info string.
-> - Base colors of diagrams follow the current theme of syntax highlighting. Theme authors can override them with [CSS variables](./theme-authoring.md#mermaid-diagrams).
-> - For context-free deterministic output, Marp Core always uses the result of [SVG rendering](https://pele.run/api#render) instead of [DOM mounting](https://pele.run/api#mount).
+> - To display the source code, use `mermaid-raw` or `mmd` as the info string.
+> - Diagram colors follow the theme's syntax highlighting colors by default. Theme authors can override them with [CSS variables](./theme-authoring.md#mermaid-diagrams).
+> - For deterministic output, Marp Core uses Pele's [SVG renderer](https://pele.run/api#render) instead of [DOM mounting](https://pele.run/api#mount).
 
 ## Math typesetting
 
