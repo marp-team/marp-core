@@ -116,7 +116,7 @@ jobs:
   test-node22:
     executor:
       name: node
-      version: '22.23'
+      version: '22.24'
     steps:
       - prepare
       - lint
@@ -125,7 +125,7 @@ jobs:
   test-node24:
     executor:
       name: node
-      version: '24.20'
+      version: '24.24'
     steps:
       - prepare
       - lint
@@ -134,7 +134,7 @@ jobs:
   test-node26:
     executor:
       name: node
-      version: '26.8.1' # Specify Node.js version for development
+      version: '26.15.1' # Specify Node.js version for development
     steps:
       - prepare
       - lint
