@@ -1,6 +1,6 @@
 import postcssMinify from '@csstools/postcss-minify'
 import { Marpit, Options, ThemeSetPackOptions } from '@marp-team/marpit'
-import type { Options as MarkdownItOptions } from 'markdown-it'
+import type { MarkdownItOptions } from 'markdown-it'
 import type { ShikiTransformer } from 'shiki'
 import defaultTheme from '../themes/default.scss?inline'
 import gaiaTheme from '../themes/gaia.scss?inline'

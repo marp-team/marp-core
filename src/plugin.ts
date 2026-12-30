@@ -1,4 +1,4 @@
-import type MarkdownIt from 'markdown-it'
+import type { MarkdownIt } from 'markdown-it'
 import type { Marp } from './marp'
 
 export type MarpPlugin<Params extends unknown[] = []> = (

@@ -16,7 +16,7 @@ interface MathJaxInterface extends ReturnType<typeof loadTexPackages> {
   mathjax: typeof mathjaxModule
   adaptor: LiteAdaptor
   handler: HTMLHandler<LiteNode, LiteText, LiteDocument>
-  SVG: typeof SVG
+  SVG: typeof SVG<LiteNode, LiteText, LiteDocument>
   TeX: typeof TeX
 }
 

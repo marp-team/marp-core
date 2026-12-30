@@ -1,6 +1,6 @@
 import { Marpit } from '@marp-team/marpit'
 import type { Options as MarpitOptions } from '@marp-team/marpit'
-import { load } from 'cheerio'
+import { createDocument } from 'domino'
 import MarkdownIt from 'markdown-it'
 import { markdown as emojiPlugin } from '../../src/emoji/emoji'
 import type { MarpOptions } from '../../src/marp'
@@ -12,22 +12,28 @@ describe('Emoji plugin', () => {
   it('converts shortcode to unicode emoji', () => {
     const marpit = instance({ emoji: { shortcode: true } })
     const { html } = marpit.render('# :heart:')
-    const $ = load(html)
+    const doc = createDocument(html)
 
-    expect($('h1').text()).toBe('\u2764\ufe0f')
+    expect(doc.querySelector('h1')!.textContent).toBe('\u2764\ufe0f')
   })
 
   it('converts unicode emoji in code elements to twemoji image', () => {
     const marpit = instance({ emoji: { unicode: 'twemoji' } })
 
-    const $inline = load(marpit.render('`👍`').html)
-    expect($inline('code img[data-marp-twemoji][alt="👍"]')).toHaveLength(1)
+    const inlineDoc = createDocument(marpit.render('`👍`').html)
+    expect(
+      inlineDoc.querySelectorAll('code img[data-marp-twemoji][alt="👍"]'),
+    ).toHaveLength(1)
 
-    const $block = load(marpit.render('    👍').html)
-    expect($block('pre code img[data-marp-twemoji][alt="👍"]')).toHaveLength(1)
+    const blockDoc = createDocument(marpit.render('    👍').html)
+    expect(
+      blockDoc.querySelectorAll('pre code img[data-marp-twemoji][alt="👍"]'),
+    ).toHaveLength(1)
 
-    const $fence = load(marpit.render('```text\n👍\n```').html)
-    expect($fence('pre code img[data-marp-twemoji][alt="👍"]')).toHaveLength(1)
+    const fenceDoc = createDocument(marpit.render('```text\n👍\n```').html)
+    expect(
+      fenceDoc.querySelectorAll('pre code img[data-marp-twemoji][alt="👍"]'),
+    ).toHaveLength(1)
   })
 
   it('keeps custom code renderers while converting unicode emoji to twemoji image', () => {
@@ -47,21 +53,23 @@ describe('Emoji plugin', () => {
       }),
     })
 
-    const $inline = load(marpit.render('`👍`').html)
+    const inlineDoc = createDocument(marpit.render('`👍`').html)
     expect(
-      $inline('span[data-custom-inline] code img[data-marp-twemoji][alt="👍"]'),
+      inlineDoc.querySelectorAll(
+        'span[data-custom-inline] code img[data-marp-twemoji][alt="👍"]',
+      ),
     ).toHaveLength(1)
 
-    const $block = load(marpit.render('    👍').html)
+    const blockDoc = createDocument(marpit.render('    👍').html)
     expect(
-      $block(
+      blockDoc.querySelectorAll(
         'div[data-custom-block] pre code img[data-marp-twemoji][alt="👍"]',
       ),
     ).toHaveLength(1)
 
-    const $fence = load(marpit.render('```text\n👍\n```').html)
+    const fenceDoc = createDocument(marpit.render('```text\n👍\n```').html)
     expect(
-      $fence(
+      fenceDoc.querySelectorAll(
         'div[data-custom-fence] pre code.language-text img[data-marp-twemoji][alt="👍"]',
       ),
     ).toHaveLength(1)
