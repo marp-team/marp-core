@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## v5.1.0 - 2026-12-30
+
 > [!IMPORTANT]
 >
 > This is **the first stable release** of Marp Core v5.x.
