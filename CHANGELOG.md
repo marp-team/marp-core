@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Upgrade Node.js and dependent packages ([#443](https://github.com/marp-team/marp-core/pull/443))
+
 ## v5.0.2 - 2026-09-04
 
 > [!IMPORTANT]
