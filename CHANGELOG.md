@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+> [!IMPORTANT]
+>
+> This is **the first stable release** of Marp Core v5.x.
+>
+> - **For v4 users**: Check out **[v5.0.0 release notes](https://github.com/marp-team/marp-core/releases/tag/v5.0.0) for detailed major updates.** Also refer to the **[v4 to v5 migration guide](./docs/migration-v5.md)**.
+> - **For v5.0 users**: If you have used Mermaid diagrams, please uninstall peer dependency `beautiful-mermaid` and install `pele` instead.
+
 ### Breaking
 
 - Replace mermaid diagram renderer from `beautiful-mermaid` to `pele` ([#441](https://github.com/marp-team/marp-core/issues/441), [#442](https://github.com/marp-team/marp-core/pull/442))
@@ -10,10 +17,6 @@
 
 - Upgrade Marpit to [v3.2.4](https://github.com/marp-team/marpit/releases/v3.2.4) ([#443](https://github.com/marp-team/marp-core/pull/443))
 - Upgrade Node.js and dependent packages ([#443](https://github.com/marp-team/marp-core/pull/443))
-
-> [!NOTE]
->
-> If you have used Mermaid diagrams in v5.0, please uninstall peer dependency `beautiful-mermaid` and install `pele` instead.
 
 ## v5.0.2 - 2026-09-04
 
@@ -35,6 +38,8 @@
 - Mermaid diagrams are no longer wrapped with `<pre>` and `<code>` ([#431](https://github.com/marp-team/marp-core/issues/431), [#433](https://github.com/marp-team/marp-core/pull/433))
 
 ## v5.0.0 - 2026-08-07
+
+<a name="v5.0.0"></a>
 
 ### Breaking
 
