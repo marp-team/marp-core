@@ -12,6 +12,12 @@ export interface MathLibraryObject<Context> {
   /** markdown-it math inline renderer rule generator */
   inlineRenderer: (marp: Marp) => RendererRule
 
+  /** Render math at the given font size in pixels (For outside Markdown) */
+  renderToMarkup?: (
+    tex: string,
+    fontSize: number,
+  ) => MathMarkup | null | undefined
+
   /** Library specific context */
   context: Context
 
@@ -19,11 +25,15 @@ export interface MathLibraryObject<Context> {
   initializeContext?: (marp: Marp) => Context
 }
 
+export type MathMarkup =
+  | { svg: string; width: number; height: number }
+  | { html: string; width: number; height: number }
+
 export interface MathContext {
   /** Available math libraries */
   libs: Record<string, MathLibraryObject<unknown>>
 
-  /** Whether Markdown is using math syntax  */
+  /** Whether the current render needs math CSS */
   enabled: boolean
 
   /** Math options that have passed into Marp Core instance */
@@ -59,6 +69,9 @@ export const setMathContext = (
 export const getMathContext = (target: object): MathContext => ({
   ...(target[contextKey] ?? defaultMathContext()),
 })
+
+export const markMathUsed = (target: Marp) =>
+  setMathContext(target, (ctx) => ({ ...ctx, enabled: true }))
 
 export const registerMathLibrary = (
   target: Marp,
