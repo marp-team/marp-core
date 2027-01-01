@@ -80,6 +80,40 @@ export const mathJaxMarpCorePlugin = () => {
           return `<p>${fallback(tokens, idx)}</p>`
         }
       },
+      renderToMarkup: (tex, fontSize) => {
+        const { adaptor, document } = getContext()
+
+        try {
+          const converted = document.convert(tex, { display: true })
+          const svg = adaptor.getElement('svg', converted)
+
+          // Error check
+          if (!svg || adaptor.getElement('[data-mml-node="merror"]', svg))
+            return null
+
+          // MathJax assumes 1ex = 0.5em
+          const pixels = (attr: string) => {
+            const value = adaptor.getAttribute(svg, attr)
+            if (!value?.endsWith('ex')) return NaN
+            return (Number.parseFloat(value.slice(0, -2)) * fontSize) / 2
+          }
+
+          // https://pele.run/api#svg
+          const width = pixels('width')
+          const height = pixels('height')
+          if (!Number.isFinite(width) || !Number.isFinite(height)) return null
+          if (width <= 0 || height <= 0) return null
+
+          adaptor.setAttribute(svg, 'width', width)
+          adaptor.setAttribute(svg, 'height', height)
+          adaptor.removeAttribute(svg, 'style')
+
+          return { svg: adaptor.outerHTML(svg), width, height }
+        } catch (e) {
+          console.warn(e)
+          return null
+        }
+      },
       css: () => getContext().css + '\n' + mathJaxScss,
       initializeContext: (): MathJaxContext => ({}),
     })
