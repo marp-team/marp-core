@@ -1,4 +1,5 @@
 import type { RenderOptions } from 'pele'
+import { getMathLibrary, markMathUsed } from '../../math/context'
 import { marpPlugin } from '../../plugin'
 import css from './mermaid.scss?inline'
 import { detectType, pele } from '#marp-mermaid'
@@ -83,7 +84,18 @@ export const mermaidMarpCorePlugin = ({
         const key = type && paletteKeys.get(type)
         const themeVariables =
           key && (palette ??= readPalette()).variables?.(key)
+        const renderMath = getMathLibrary(md.marpit)?.renderToMarkup
+
+        let mathUsed = false
+
         const { svg } = pele(token.content, {
+          math:
+            renderMath &&
+            ((tex, size) => {
+              const markup = renderMath(tex, size)
+              if (markup) mathUsed = true
+              return markup
+            }),
           measurer,
           links,
           images,
@@ -94,6 +106,8 @@ export const mermaidMarpCorePlugin = ({
           responsive: false,
           config: themeVariables ? { themeVariables } : undefined,
         })
+
+        if (mathUsed) markMathUsed(md.marpit)
 
         // Remove only our default palette so the SVG inherits slide colors.
         const end = svg.indexOf('>')

@@ -24,3 +24,8 @@ export const mathjax: typeof mathjaxStatic = () => {
     loadTexPackages,
   })
 }
+
+export const loadSafe = () =>
+  (
+    require('@mathjax/src/mjs/ui/safe/safe.js') as typeof import('@mathjax/src/mjs/ui/safe/safe.js')
+  ).Safe

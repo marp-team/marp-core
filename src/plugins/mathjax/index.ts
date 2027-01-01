@@ -2,13 +2,14 @@ import { getMathLibrary, registerMathLibrary } from '../../math/context'
 import type { MathLibraryObject } from '../../math/context'
 import { marpPlugin } from '../../plugin'
 import mathJaxScss from './mathjax.scss?inline'
-import { mathjax } from '#marp-mathjax'
+import { loadSafe, mathjax } from '#marp-mathjax'
 
 type MathJax = ReturnType<typeof mathjax>
+type MathJaxDocument = ReturnType<MathJax['handler']['create']>
 
 interface MathJaxContext {
   css?: string
-  document?: ReturnType<MathJax['handler']['create']>
+  document?: MathJaxDocument
 }
 
 export const mathJaxMarpCorePlugin = () => {
@@ -84,7 +85,7 @@ export const mathJaxMarpCorePlugin = () => {
         const { adaptor, document } = getContext()
 
         try {
-          const converted = document.convert(tex, { display: true })
+          const converted = convertSafe(document, tex)
           const svg = adaptor.getElement('svg', converted)
 
           // Error check
@@ -118,6 +119,28 @@ export const mathJaxMarpCorePlugin = () => {
       initializeContext: (): MathJaxContext => ({}),
     })
   })
+}
+
+function convertSafe(document: MathJaxDocument, tex: string) {
+  const Safe = loadSafe()
+  const safe = new Safe(document, {
+    ...Safe.OPTIONS,
+    allow: { ...Safe.OPTIONS.allow, URLs: 'none' },
+  })
+
+  // Match ui/safe's TeX post-filter and priority only for this conversion
+  const { postFilters } = document.inputJax[0]
+  const sanitize = ({ math, data }: any) => {
+    math.root = data.root
+    safe.sanitize(math, document)
+  }
+  postFilters.add(sanitize, -5.5)
+
+  try {
+    return document.convert(tex, { display: true })
+  } finally {
+    postFilters.remove(sanitize)
+  }
 }
 
 export default mathJaxMarpCorePlugin
