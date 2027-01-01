@@ -3,6 +3,8 @@ import { transformerNotationHighlight } from '@shikijs/transformers'
 import { createDocument } from 'domino'
 import { Marp, MarpOptions } from '../src/marp'
 import { katexMarpCorePlugin } from '../src/plugins/katex'
+import { mathJaxMarpCorePlugin } from '../src/plugins/mathjax'
+import { mermaidMarpCorePlugin } from '../src/plugins/mermaid'
 import { shikiMarpCorePlugin } from '../src/plugins/shiki'
 
 describe('Marp (Base)', () => {
@@ -121,6 +123,38 @@ console.log("Line 3"); // [!code highlight]
         expect(doc1.querySelectorAll('.line.highlighted')).toHaveLength(
           doc2.querySelectorAll('.line.highlighted').length,
         )
+      })
+    })
+
+    describe('Mermaid plugin', () => {
+      it('renders a Mermaid diagram', () => {
+        const instance = marp().use(mermaidMarpCorePlugin())
+        const { html } = instance.render(
+          '~~~mermaid\nflowchart LR\nA --> B\n~~~',
+        )
+        expect(createDocument(html).querySelector('svg.pele')).toBeTruthy()
+      })
+
+      it('keeps math block in labels as text without a math plugin', () => {
+        const instance = marp().use(mermaidMarpCorePlugin())
+        const { html } = instance.render(
+          '~~~mermaid\nflowchart LR\nA["$$x$$"]\n~~~',
+        )
+        expect(
+          createDocument(html).querySelector('svg.pele')!.textContent,
+        ).toContain('$$x$$')
+      })
+
+      it('renders math block in labels as math SVG with MathJax plugin', () => {
+        const instance = marp({ math: 'katex' })
+          .use(mermaidMarpCorePlugin())
+          .use(mathJaxMarpCorePlugin())
+        const { html } = instance.render(
+          '~~~mermaid\nflowchart LR\nA["$$x$$"]\n~~~',
+        )
+        expect(
+          createDocument(html).querySelector('svg.pele svg.pele-math > svg'),
+        ).toBeTruthy()
       })
     })
   })

@@ -13,6 +13,7 @@ describe('#marp-mathjax', () => {
 describe('#marp-mathjax for Node.js', () => {
   it('has same interface with #marp-mathjax', () => {
     expect(Object.keys(marpMathJaxNode)).toStrictEqual(Object.keys(marpMathJax))
+    expect(marpMathJaxNode.loadSafe()).toBe(marpMathJax.loadSafe())
   })
 
   it('requires MathJax lazily only when used', async () => {
