@@ -1723,103 +1723,6 @@ $$"
           expect(doc.querySelectorAll('pre, code')).toHaveLength(0)
         })
 
-        it.each(['throws', 'returns an incomplete palette'])(
-          'still renders a pie when the palette lookup %s',
-          async (failure) => {
-            await jest.isolateModulesAsync(async () => {
-              const renderer = await import('../src/internals/mermaid')
-              const { default: plugin } = await import('../src/plugins/mermaid')
-              const render = jest.spyOn(renderer, 'pele')
-              render.mockImplementationOnce(() => {
-                if (failure === 'throws') throw new Error('Palette unavailable')
-                return mermaid.pele('pie\n  "A": 1')
-              })
-
-              const md = new MarpBase().use(plugin()).markdown
-              const source = 'pie\n  "A": 3\n  "B": 5\n'
-              const html = md.render('```mermaid\n' + source + '```')
-              expect(html).toContain('class="pele pele-pie"')
-              expect(render).toHaveBeenLastCalledWith(
-                source,
-                expect.objectContaining({ config: undefined }),
-              )
-            })
-          },
-        )
-
-        it("uses Pele's series colors for label contrast except for Marp's blue", () => {
-          const diagram =
-            'pie\n' +
-            Array.from({ length: 8 }, (_, i) => `"Item ${i}": 1`).join('\n')
-          const { svg } = mermaid.pele(diagram)
-          const render = jest.spyOn(mermaid, 'pele')
-          marp().markdown.render(`\`\`\`mermaid\n${diagram}\n\`\`\``)
-          const variables = render.mock.calls.at(-1)?.[1]?.config
-            ?.themeVariables as Record<string, string>
-          expect(variables.pie1).toBe('#4a61d9')
-          for (let i = 2; i <= 8; i++) {
-            expect(svg).toContain(
-              `var(--pele-series-${i},${variables['pie' + i]})`,
-            )
-          }
-        })
-
-        it.each([
-          ['pie', '  "A": 3\n  "B": 5', '.pele-slice-labels'],
-          ['treemap-beta', '  "A": 3\n  "B": 5', '.pele-leaves'],
-          ['timeline', '  2001 : a\n  2002 : b', '.pele-timeline'],
-          ['gitGraph', '  commit\n  branch abc\n  commit', '.pele-gitGraph'],
-        ])(
-          'chooses contrasting %s labels for the default palette',
-          (type, body, selector) => {
-            const doc = createDocument(
-              marp().markdown.render(`\`\`\`mermaid\n${type}\n${body}\n\`\`\``),
-            )
-            const labels = doc.querySelector(selector)!
-            expect(
-              labels.querySelector('text[fill*="--pele-fg-on-dark"]'),
-            ).not.toBeNull()
-            expect(
-              labels.querySelector('text[fill*="--pele-fg-on-light"]'),
-            ).not.toBeNull()
-            expect(
-              doc.querySelector('svg.pele')!.getAttribute('style'),
-            ).not.toContain('--pele-series-')
-          },
-        )
-
-        it('keeps the default Mindmap palette and its one-based branch colors', () => {
-          const render = (config = '') =>
-            createDocument(
-              marp().markdown.render(
-                `\`\`\`mermaid\n${config}mindmap\n  root\n    a\n    b\n\`\`\``,
-              ),
-            )
-              .querySelector('svg.pele')!
-              .getAttribute('style')
-
-          expect(render()).not.toContain('--pele-series-')
-          const style = render(
-            '%%{init: {"themeVariables":{"cScale0":"green","cScale1":"red","cScale2":"blue"}}}%%\n',
-          )
-          expect(style).toContain('--pele-series-1:red')
-          expect(style).toContain('--pele-series-2:blue')
-        })
-
-        it('respects palette colors specified by the diagram', () => {
-          const doc = createDocument(
-            marp().markdown.render(
-              '```mermaid\n%%{init: {"themeVariables":{"pie1":"#fff","pie2":"#111"}}}%%\npie\n  "A": 3\n  "B": 5\n```',
-            ),
-          )
-          expect(
-            doc.querySelector('svg.pele')!.getAttribute('style'),
-          ).toContain('--pele-series-1:#fff;--pele-series-2:#111')
-          expect(
-            doc.querySelector('.pele-slice-labels text')!.getAttribute('fill'),
-          ).toContain('--pele-fg-on-light')
-        })
-
         it('falls back to regular syntax highlighting when Mermaid rendering fails', () => {
           const err = new Error('Failed to render Mermaid diagram')
 
@@ -1837,6 +1740,206 @@ $$"
             doc.querySelectorAll('pre.shiki code.language-mermaid'),
           ).toHaveLength(1)
           expect(doc.querySelector('code')!.textContent).toBe(diagram.trimEnd())
+        })
+
+        describe('Palette', () => {
+          it("uses Pele's series colors for label contrast except for Marp's blue", () => {
+            const diagram =
+              'pie\n' +
+              Array.from({ length: 8 }, (_, i) => `"Item ${i}": 1`).join('\n')
+            const { svg } = mermaid.pele(diagram)
+            const render = jest.spyOn(mermaid, 'pele')
+            marp().markdown.render(`\`\`\`mermaid\n${diagram}\n\`\`\``)
+            const variables = render.mock.calls.at(-1)?.[1]?.config
+              ?.themeVariables as Record<string, string>
+            expect(variables.pie1).toBe('#4a61d9')
+            for (let i = 2; i <= 8; i++) {
+              expect(svg).toContain(
+                `var(--pele-series-${i},${variables['pie' + i]})`,
+              )
+            }
+          })
+
+          it.each([
+            ['pie', '  "A": 3\n  "B": 5', '.pele-slice-labels'],
+            ['treemap-beta', '  "A": 3\n  "B": 5', '.pele-leaves'],
+            ['timeline', '  2001 : a\n  2002 : b', '.pele-timeline'],
+            ['gitGraph', '  commit\n  branch abc\n  commit', '.pele-gitGraph'],
+          ])(
+            'chooses contrasting %s labels for the default palette',
+            (type, body, selector) => {
+              const doc = createDocument(
+                marp().markdown.render(
+                  `\`\`\`mermaid\n${type}\n${body}\n\`\`\``,
+                ),
+              )
+              const labels = doc.querySelector(selector)!
+              expect(
+                labels.querySelector('text[fill*="--pele-fg-on-dark"]'),
+              ).not.toBeNull()
+              expect(
+                labels.querySelector('text[fill*="--pele-fg-on-light"]'),
+              ).not.toBeNull()
+              expect(
+                doc.querySelector('svg.pele')!.getAttribute('style'),
+              ).not.toContain('--pele-series-')
+            },
+          )
+
+          it('keeps the default Mindmap palette and its one-based branch colors', () => {
+            const render = (config = '') =>
+              createDocument(
+                marp().markdown.render(
+                  `\`\`\`mermaid\n${config}mindmap\n  root\n    a\n    b\n\`\`\``,
+                ),
+              )
+                .querySelector('svg.pele')!
+                .getAttribute('style')
+
+            expect(render()).not.toContain('--pele-series-')
+            const style = render(
+              '%%{init: {"themeVariables":{"cScale0":"green","cScale1":"red","cScale2":"blue"}}}%%\n',
+            )
+            expect(style).toContain('--pele-series-1:red')
+            expect(style).toContain('--pele-series-2:blue')
+          })
+
+          it('respects palette colors specified by the diagram', () => {
+            const doc = createDocument(
+              marp().markdown.render(
+                '```mermaid\n%%{init: {"themeVariables":{"pie1":"#fff","pie2":"#111"}}}%%\npie\n  "A": 3\n  "B": 5\n```',
+              ),
+            )
+            expect(
+              doc.querySelector('svg.pele')!.getAttribute('style'),
+            ).toContain('--pele-series-1:#fff;--pele-series-2:#111')
+            expect(
+              doc
+                .querySelector('.pele-slice-labels text')!
+                .getAttribute('fill'),
+            ).toContain('--pele-fg-on-light')
+          })
+
+          it.each(['throws', 'returns an incomplete palette'])(
+            'still renders a pie when the palette lookup %s',
+            async (failure) => {
+              await jest.isolateModulesAsync(async () => {
+                const renderer = await import('../src/internals/mermaid')
+                const { default: plugin } =
+                  await import('../src/plugins/mermaid')
+                const render = jest.spyOn(renderer, 'pele')
+                render.mockImplementationOnce(() => {
+                  if (failure === 'throws')
+                    throw new Error('Palette unavailable')
+                  return mermaid.pele('pie\n  "A": 1')
+                })
+
+                const md = new MarpBase().use(plugin()).markdown
+                const source = 'pie\n  "A": 3\n  "B": 5\n'
+                const html = md.render('```mermaid\n' + source + '```')
+                expect(html).toContain('class="pele pele-pie"')
+                expect(render).toHaveBeenLastCalledWith(
+                  source,
+                  expect.objectContaining({ config: undefined }),
+                )
+              })
+            },
+          )
+        })
+
+        describe('Math', () => {
+          const flowchart = (label: string) =>
+            `~~~mermaid\nflowchart LR\nA["${label}"] --> B\n~~~`
+
+          it('typesets labels with MathJax even when only the diagram contains math', () => {
+            const instance = marp()
+            const { html, css } = instance.render(
+              flowchart('Input $$x^2$$ and $$\\frac{1}{2}$$'),
+            )
+            const svg = createDocument(html).querySelector('svg.pele')!
+
+            expect(svg.querySelectorAll('.pele-math > svg')).toHaveLength(2)
+            expect(svg.textContent).toContain('Input')
+            expect(svg.textContent).not.toContain('$$')
+            expect(css).toContain('mjx-container')
+
+            const plain = instance.render(flowchart('Input'))
+            expect(plain.css).not.toContain('mjx-container')
+          })
+
+          it('expands macros defined in preceding Markdown math', () => {
+            const { html } = marp().render(
+              String.raw`$\def\marpsquare{x^2}$
+
+~~~mermaid
+sequenceDiagram
+Alice->>Bob: $$\marpsquare$$
+~~~`,
+            )
+            const doc = createDocument(html)
+
+            expect(doc.querySelector('mjx-container')).toBeTruthy()
+            expect(
+              doc.querySelector('.pele-math [data-mml-node="msup"]'),
+            ).toBeTruthy()
+          })
+
+          it('removes links and unsafe styles only from diagram math', () => {
+            const tex =
+              '\\href{https://example.org}{\\style{position:absolute;color:red}{x}}'
+            const diagram = flowchart(`$$${tex}$$`)
+            const { html } = marp().render(`${diagram}\n\n$${tex}$`)
+            const doc = createDocument(html)
+            const label = doc.querySelector('.pele-math')!
+
+            expect(
+              label.querySelectorAll('a, [style*="position"]'),
+            ).toHaveLength(0)
+            expect(label.querySelector('[style*="color"]')).toBeTruthy()
+            expect(
+              doc.querySelector('mjx-container a[href="https://example.org"]'),
+            ).toBeTruthy()
+            expect(
+              doc.querySelector('mjx-container [style*="position"]'),
+            ).toBeTruthy()
+          })
+
+          it('keeps the diagram and original label when typesetting fails', () => {
+            const label = 'Invalid $$\\frac{x}{$$'
+            const { html, css } = marp().render(flowchart(label))
+            const svg = createDocument(html).querySelector('svg.pele')!
+
+            expect(svg.textContent).toContain(label)
+            expect(css).not.toContain('mjx-container')
+          })
+
+          it('honors the math directive over the preferred library for diagram-only math', () => {
+            const instance = marp({ math: 'katex' })
+            const source = flowchart('$$x^2$$')
+            const { html } = instance.render(
+              '---\nmath: mathjax\n---\n\n' + source,
+            )
+            expect(
+              createDocument(html).querySelector('.pele-math'),
+            ).toBeTruthy()
+
+            const next = instance.render(source)
+            expect(
+              createDocument(next.html).querySelector('svg.pele')!.textContent,
+            ).toContain('$$x^2$$')
+            expect(next.css).not.toContain('mjx-container')
+            expect(next.css).not.toContain('.katex')
+          })
+
+          it('keeps TeX as text when math is disabled, even with a directive', () => {
+            const { html, css } = marp({ math: false }).render(
+              '<!-- math: mathjax -->\n\n' + flowchart('$$x^2$$'),
+            )
+            expect(
+              createDocument(html).querySelector('svg.pele')!.textContent,
+            ).toContain('$$x^2$$')
+            expect(css).not.toContain('mjx-container')
+          })
         })
       })
 

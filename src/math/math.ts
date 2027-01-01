@@ -1,7 +1,12 @@
 import type { RendererRule } from 'markdown-it'
 import type { Marp } from '../marp'
 import { marpPlugin } from '../plugin'
-import { getMathContext, setMathContext, getMathLibrary } from './context'
+import {
+  getMathContext,
+  setMathContext,
+  getMathLibrary,
+  markMathUsed,
+} from './context'
 import type { MathOptions, MathLibrary } from './options'
 import { normalizeMathOptions } from './options'
 
@@ -59,9 +64,6 @@ export const markdown = marpPlugin((md) => {
   md.parse = parseWithMath(parse)
   md.parseInline = parseWithMath(parseInline)
 
-  const enableMath = () =>
-    setMathContext(marp, (ctx) => ({ ...ctx, enabled: true }))
-
   const hasMathLibrary = () => Object.keys(getMathContext(marp).libs).length > 0
 
   // Inline
@@ -69,7 +71,7 @@ export const markdown = marpPlugin((md) => {
     if (!hasMathLibrary()) return false
 
     const ret = parseInlineMath(state, silent)
-    if (ret) enableMath()
+    if (ret) markMathUsed(marp)
 
     return ret
   })
@@ -82,7 +84,7 @@ export const markdown = marpPlugin((md) => {
       if (!hasMathLibrary()) return false
 
       const ret = parseMathBlock(state, start, end, silent)
-      if (ret) enableMath()
+      if (ret) markMathUsed(marp)
 
       return ret
     },
@@ -94,9 +96,6 @@ export const markdown = marpPlugin((md) => {
     'marpit_directives_global_parse',
     'marp_math_directive',
     () => {
-      const { enabled } = getMathContext(marp)
-      if (!enabled) return
-
       const preferred: MathLibrary | undefined =
         (marp as any).lastGlobalDirectives.math ?? opts.lib
 
